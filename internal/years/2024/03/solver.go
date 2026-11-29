@@ -7,6 +7,7 @@ import (
 
 	"github.com/taskat/aoc/internal/years/2024/days"
 	"github.com/taskat/aoc/pkg/utils/slices"
+	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
 
 // day is the day of the solver
@@ -91,7 +92,7 @@ type mul struct {
 // newMul creates a new multiplication operation
 func newMul(s string) mul {
 	left, right := 0, 0
-	fmt.Sscanf(s, "mul(%d,%d)", &left, &right)
+	stringutils.Sscanf(s, "mul(%d,%d)", &left, &right)
 	return mul{left: left, right: right}
 }
 

@@ -5,6 +5,7 @@ import (
 
 	"github.com/taskat/aoc/internal/years/2024/days"
 	"github.com/taskat/aoc/pkg/utils/slices"
+	"github.com/taskat/aoc/pkg/utils/stringutils"
 	"github.com/taskat/aoc/pkg/utils/types/coordinate"
 )
 
@@ -96,7 +97,7 @@ type coord = coordinate.Coordinate2D[int]
 // parseCoord parses a coordinate from a line
 func parseCoord(line string, format string) coord {
 	var x, y int
-	fmt.Sscanf(line, format, &x, &y)
+	stringutils.Sscanf(line, format, &x, &y)
 	return coordinate.NewCoordinate2D(x, y)
 }
 

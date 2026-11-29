@@ -35,7 +35,7 @@ func (s *Solver) parse(lines []string) ([]rangetype.Range, []int) {
 // parseRange parses a single line into an all inclusive range
 func parseRange(line string) rangetype.Range {
 	var start, end int
-	fmt.Sscanf(strings.TrimSpace(line), "%d-%d", &start, &end)
+	stringutils.Sscanf(strings.TrimSpace(line), "%d-%d", &start, &end)
 	return rangetype.NewAllInclusive(start, end)
 }
 

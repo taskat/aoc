@@ -1,0 +1,9 @@
+version: "2"
+linters:
+  enable:
+    - revive
+    - gocritic
+    - misspell
+formatters:
+  enable:
+    - gofmt

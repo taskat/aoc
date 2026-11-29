@@ -41,7 +41,7 @@ type rule struct {
 // parseRule parses a rule from a string with the format "before|after"
 func parseRule(s string) rule {
 	before, after := 0, 0
-	_, _ = fmt.Sscanf(s, "%d|%d", &before, &after)
+	stringutils.Sscanf(s, "%d|%d", &before, &after)
 	return rule{before: before, after: after}
 }
 
@@ -83,7 +83,6 @@ func (m manual) fixOrder(rules []rule) {
 	before, after := m.findProblematicPages(rules)
 	slices.Swap(m, before, after)
 	m.fixOrder(rules)
-	return
 }
 
 // isCorrect returns true if the manual is in the correct order according to the

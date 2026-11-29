@@ -58,25 +58,6 @@ func (s *secret) calculate() {
 	}
 }
 
-func (s *secret) isMatchAt(seq sequence, at int) bool {
-	// defer timer.Call(testutils.Start())
-	for i := 0; i < 4; i++ {
-		if s.prices[at-(3-i)]-s.prices[at-(4-i)] != seq[i] {
-			return false
-		}
-	}
-	return true
-}
-
-func (s *secret) sellAfterSequence(seq sequence) int {
-	for i := 4; i < len(s.prices); i++ {
-		if s.isMatchAt(seq, i) {
-			return s.prices[i]
-		}
-	}
-	return 0
-}
-
 func (s *secret) next() {
 	s.current = mix(s.current*64, s.current)
 	s.current = prune(s.current)
@@ -115,10 +96,6 @@ func (s *secret) sequences(sequences map[sequence]int) map[sequence]int {
 
 func mix(a, b int) int {
 	return a ^ b
-}
-
-func mixPrune(a, b int) int {
-	return prune(mix(a, b))
 }
 
 func prune(a int) int {

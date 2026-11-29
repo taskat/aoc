@@ -6,6 +6,7 @@ import (
 
 	"github.com/taskat/aoc/internal/years/2025/days"
 	"github.com/taskat/aoc/pkg/utils/slices"
+	"github.com/taskat/aoc/pkg/utils/stringutils"
 	"github.com/taskat/aoc/pkg/utils/types/coordinate"
 )
 
@@ -25,7 +26,7 @@ type Solver struct {
 // AddHyperParams adds hyper parameters to the solver
 func (s *Solver) AddHyperParams(params ...string) {
 	if len(params) > 0 {
-		fmt.Sscanf(params[0], "%d", &s.numberOfConnections)
+		stringutils.Sscanf(params[0], "%d", &s.numberOfConnections)
 	}
 }
 
@@ -37,7 +38,7 @@ func (s *Solver) parse(lines []string) []coordinate.Coordinate3D[int] {
 // parseCoordinate parses a coordinate from a string
 func parseCoordinate(line string) coordinate.Coordinate3D[int] {
 	var x, y, z int
-	fmt.Sscanf(line, "%d,%d,%d", &x, &y, &z)
+	stringutils.Sscanf(line, "%d,%d,%d", &x, &y, &z)
 	return coordinate.NewCoordinate3D(x, y, z)
 }
 

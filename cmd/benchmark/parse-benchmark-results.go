@@ -9,6 +9,7 @@ import (
 
 	"github.com/taskat/aoc/pkg/common"
 	"github.com/taskat/aoc/pkg/utils/iterutils"
+	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
 
 // FullResult represents the full benchmark results
@@ -198,7 +199,7 @@ func parse(file string) FullResult {
 		line := lines[i]
 		if strings.HasPrefix(line, "pkg: ") {
 			var currentYear, currentDay int
-			fmt.Sscanf(line, "pkg: github.com/taskat/aoc/internal/years/%d/%d", &currentYear, &currentDay)
+			stringutils.Sscanf(line, "pkg: github.com/taskat/aoc/internal/years/%d/%d", &currentYear, &currentDay)
 			yearResult := allResults.getYear(currentYear)
 			dayResult := yearResult.getDay(currentDay)
 			offset := parsePackageResult(lines[i+1:], dayResult)
@@ -226,7 +227,7 @@ func parsePackageResult(lines []string, current DayResult) int {
 			continue
 		}
 		var _day, part, _runs, nsPerOp int
-		fmt.Sscanf(line, "Benchmark_Day_%d_Part%d\t%d\t%d ns/op\t%d", &_day, &part, &_runs, &nsPerOp)
+		stringutils.Sscanf(line, "Benchmark_Day_%d_Part%d\t%d\t%d ns/op\t%d", &_day, &part, &_runs, &nsPerOp)
 		current.addBenchmarkResult(part, nsPerOp)
 	}
 	return len(lines)

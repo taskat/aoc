@@ -132,7 +132,7 @@ func countXs(coordinates map[rune][]coordinate, start coordinate) int {
 	line2 := []coordinate{start.move_new(UpRight), start.move_new(DownLeft)}
 	lines := [][]coordinate{line1, line2}
 	for _, line := range lines {
-		if !(isPartOfX(coordinates, line[0]) && isPartOfX(coordinates, line[1]) && !isSame(coordinates, line[0], line[1])) {
+		if (!isPartOfX(coordinates, line[0]) || !isPartOfX(coordinates, line[1])) || isSame(coordinates, line[0], line[1]) {
 			return 0
 		}
 	}

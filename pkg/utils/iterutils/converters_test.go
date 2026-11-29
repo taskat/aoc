@@ -20,7 +20,7 @@ func TestNewFromFunc(t *testing.T) {
 	actual := ToSlice(iter)
 	assert.Equal(t, expected, actual)
 	// Read all elements
-	actual = ToSliceN(iter, 5)
+	_ = ToSliceN(iter, 5)
 }
 
 func TestNewFromFunc2(t *testing.T) {
@@ -35,7 +35,7 @@ func TestNewFromFunc2(t *testing.T) {
 	actual := ToMap(iter)
 	assert.Equal(t, expected, actual)
 	// Read all elements
-	actual = ToMapN(iter, 5)
+	_ = ToMapN(iter, 5)
 }
 
 func TestNewFromFuncIterations(t *testing.T) {
@@ -48,7 +48,7 @@ func TestNewFromFuncIterations(t *testing.T) {
 	actual := ToSlice(iter)
 	assert.Equal(t, expected, actual)
 	// Read all elements
-	actual = ToSliceN(iter, 5)
+	_ = ToSliceN(iter, 5)
 }
 
 func TestNewFromFuncIterations2(t *testing.T) {
@@ -61,7 +61,7 @@ func TestNewFromFuncIterations2(t *testing.T) {
 	actual := ToMap(iter)
 	assert.Equal(t, expected, actual)
 	// Read all elements
-	actual = ToMapN(iter, 5)
+	_ = ToMapN(iter, 5)
 }
 
 func TestNewFromMap(t *testing.T) {
@@ -96,7 +96,7 @@ func TestNewFromRepeat(t *testing.T) {
 	actual := ToSlice(iter)
 	assert.Equal(t, expected, actual)
 	// Read all elements
-	actual = ToSliceN(iter, 5)
+	_ = ToSliceN(iter, 5)
 }
 
 func TestNewFromSet(t *testing.T) {

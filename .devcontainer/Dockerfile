@@ -9,6 +9,7 @@ RUN rm -f /etc/apt/sources.list.d/yarn.list
 # Install additional packages
 RUN apt-get update
 RUN apt-get install -y git-crypt liblpsolve55-dev libsuitesparse-dev
+RUN go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 
 # Set AOC_HOME env var
 ENV AOC_HOME=/workspaces/aoc

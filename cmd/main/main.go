@@ -28,7 +28,7 @@ func main() {
 		fmt.Println("Input file not found")
 		return
 	}
-	solve := func(lines []string) string { return "" }
+	var solve func(lines []string) string
 	if cfg.GetPart() == 1 {
 		solve = day.SolvePart1
 	} else {

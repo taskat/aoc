@@ -79,6 +79,10 @@ func ReadInputLines(filename string) []string {
 	for scanner.Scan() {
 		lines = append(lines, scanner.Text())
 	}
+	err = scanner.Err()
+	if err != nil {
+		panic(err)
+	}
 	return lines
 }
 

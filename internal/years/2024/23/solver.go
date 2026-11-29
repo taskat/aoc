@@ -104,7 +104,6 @@ func getBiggestSetIn(g *graph.Graph[string], currentNeighbors, possibleNeighbors
 	}
 	withoutNeighbor := getBiggestSetIn(g, currentNeighbors, possibleNeighbors, maxLength)
 	if len(withoutNeighbor) > maxLength {
-		maxLength = len(withoutNeighbor)
 		biggestSet = withoutNeighbor
 	}
 	return biggestSet
