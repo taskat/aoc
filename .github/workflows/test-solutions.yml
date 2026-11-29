@@ -22,7 +22,6 @@ jobs:
 
       - name: Lint
         uses: golangci/golangci-lint-action@v9
-        run: make lint
 
   Test:
     runs-on: ubuntu-latest
