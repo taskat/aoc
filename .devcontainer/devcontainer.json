@@ -28,6 +28,9 @@
 				"go.vetOnSave": "off",
 				"go.lintTool": "golangci-lint-v2",
             	"go.lintOnSave": "package"
+			},
+			"go.alternateTools": {
+				"golangci-lint-v2": "/go/bin/golangci-lint"
 			}
 		}
 	},
