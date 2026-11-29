@@ -4,6 +4,6 @@ lint:
 	golangci-lint run ./...
 
 test:
-	go test ./...
+	go test ./... --count=1
 
 check: lint test
