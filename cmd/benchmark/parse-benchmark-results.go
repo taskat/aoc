@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/taskat/aoc/pkg/common"
@@ -223,12 +224,18 @@ func parsePackageResult(lines []string, current DayResult) int {
 		if !strings.HasPrefix(line, "Benchmark") {
 			continue
 		}
-		if !strings.Contains(line, " ") {
+		fields := strings.Fields(line)
+		if len(fields) < 4 || fields[3] != "ns/op" {
 			continue
 		}
-		var _day, part, _runs, nsPerOp int
-		stringutils.Sscanf(line, "Benchmark_Day_%d_Part%d\t%d\t%d ns/op", &_day, &part, &_runs, &nsPerOp)
-		current.addBenchmarkResult(part, nsPerOp)
+		name, _, _ := strings.Cut(fields[0], "-")
+		var _day, part int
+		stringutils.Sscanf(name, "Benchmark_Day_%d_Part%d", &_day, &part)
+		ns, err := strconv.ParseFloat(fields[2], 64)
+		if err != nil {
+			continue
+		}
+		current.addBenchmarkResult(part, int(ns))
 	}
 	return len(lines)
 }
