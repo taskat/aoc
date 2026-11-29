@@ -11,7 +11,7 @@ env:
 jobs:
 
   Lint:
-    runs-on: golangci/golangci-lint-action@v9
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
@@ -21,6 +21,7 @@ jobs:
           git_crypt_key: ${{ secrets.GIT_CRYPT_KEY }}
 
       - name: Lint
+        uses: golangci/golangci-lint-action@v9
         run: make lint
 
   Test:
