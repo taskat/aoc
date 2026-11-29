@@ -2,6 +2,8 @@ package config
 
 import (
 	"fmt"
+
+	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
 
 // InputType is a type that represents the type of input that the solver will receive
@@ -42,10 +44,7 @@ type TestInput int
 // It returns nil if the input type is not a test input
 func parseTestInput(inputType string) InputType {
 	var testInput TestInput
-	_, err := fmt.Sscanf(inputType, "test-%d", &testInput)
-	if err != nil {
-		return nil
-	}
+	stringutils.Sscanf(inputType, "test-%d", &testInput)
 	return testInput
 }
 

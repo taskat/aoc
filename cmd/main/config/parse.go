@@ -44,9 +44,7 @@ func parseArguments() (year, day, part int, inputType string, hyperParams []stri
 	flag.Parse()
 	args := flag.Args()
 	hyperParams = make([]string, len(args))
-	for i, arg := range args {
-		hyperParams[i] = arg
-	}
+	copy(hyperParams, args)
 	if day == -1 {
 		day = getMaxDay(year)
 	}
@@ -66,7 +64,7 @@ func ParseConfig() *Config {
 func validateArguments(year, day, part int, inputType_ string) InputType {
 	validate := func(value int, values []int, name string) {
 		if !slices.Contains(values, value) {
-			fmt.Println(fmt.Sprintf("%s: %d is not in possible values: %v", name, value, values))
+			fmt.Printf("%s: %d is not in possible values: %v", name, value, values)
 			os.Exit(1)
 		}
 	}

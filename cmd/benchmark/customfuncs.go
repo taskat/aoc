@@ -57,32 +57,33 @@ func totalStars() int {
 	return (thisYear-2015)*50 + yearlyMaxStars(thisYear)
 }
 
-// yearlyMaxStars returns the maximum number of stars available in a given year
-func yearlyMaxStars(year int) int {
+// yearlyMaxTheoreticalStars returns the theoretical maximum number of stars
+// available in a given year. It does not take the current date into calculation
+func yearlyMaxTheoreticalStars(year int) int {
 	if year < 2015 {
 		return 0
 	}
-	thisYear := time.Now().Year()
-	if year < thisYear {
+	if year < 2025 {
 		return 50
 	}
-	if year == thisYear {
-		if time.Now().Month() < time.December {
-			return 0
-		}
-		today := time.Now().Day()
-		if year < 2025 {
-			if today >= 25 {
-				return 50
-			}
-		} else {
-			if today >= 12 {
-				return 24
-			}
-		}
-		return today * 2
+	return 24
+}
+
+// yearlyMaxStars returns the maximum stars for a given year
+// taking the current date into calculation
+func yearlyMaxStars(year int) int {
+	thisYear := time.Now().Year()
+	if year < thisYear {
+		return yearlyMaxTheoreticalStars(year)
 	}
-	return 0
+	if year > thisYear {
+		return 0
+	}
+	if time.Now().Month() < time.December {
+		return 0
+	}
+	today := time.Now().Day()
+	return max(today*2, yearlyMaxTheoreticalStars(year))
 }
 
 // yearlyStars returns the number of stars collected in a given year

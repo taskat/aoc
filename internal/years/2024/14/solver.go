@@ -113,7 +113,7 @@ type robot struct {
 // parseRobot parses a robot from a string. The format is "p=x,y v=x,y"
 func parseRobot(line string) robot {
 	posX, posY, velX, velY := 0, 0, 0, 0
-	fmt.Sscanf(line, "p=%d,%d v=%d,%d", &posX, &posY, &velX, &velY)
+	stringutils.Sscanf(line, "p=%d,%d v=%d,%d", &posX, &posY, &velX, &velY)
 	return robot{
 		pos:      coord{X: posX, Y: posY},
 		velocity: coord{X: velX, Y: velY},

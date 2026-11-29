@@ -7,6 +7,7 @@ import (
 	"github.com/taskat/aoc/internal/years/2025/days"
 	"github.com/taskat/aoc/pkg/utils/intutils"
 	"github.com/taskat/aoc/pkg/utils/slices"
+	"github.com/taskat/aoc/pkg/utils/stringutils"
 	"github.com/taskat/aoc/pkg/utils/types/coordinate"
 )
 
@@ -32,7 +33,7 @@ func (s *Solver) parse(lines []string) []coordinate.Coordinate2D[int] {
 // parseCoord parses a coordinate from a string
 func parseCoord(s string) coordinate.Coordinate2D[int] {
 	var x, y int
-	fmt.Sscanf(s, "%d,%d", &x, &y)
+	stringutils.Sscanf(s, "%d,%d", &x, &y)
 	return coordinate.NewCoordinate2D(x, y)
 }
 

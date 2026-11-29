@@ -98,9 +98,7 @@ func (g Graph[ID]) NodesOfBestPaths(start Node[ID], goal func(ID) bool) []ID {
 			continue
 		}
 		currentPrevs := canReach[currentNode]
-		for _, prev := range currentPrevs {
-			previousNodes = append(previousNodes, prev)
-		}
+		previousNodes = append(previousNodes, currentPrevs...)
 	}
 	return nodes.ToSlice()
 }

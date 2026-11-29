@@ -27,11 +27,11 @@ func (s *Solver) AddHyperParams(params ...string) {}
 // parse handle the common parsing logic for both parts
 func (s *Solver) parse(lines []string) machine {
 	regA, regB, regC := 0, 0, 0
-	fmt.Sscanf(lines[0], "Register A: %d", &regA)
-	fmt.Sscanf(lines[1], "Register B: %d", &regB)
-	fmt.Sscanf(lines[2], "Register C: %d", &regC)
+	stringutils.Sscanf(lines[0], "Register A: %d", &regA)
+	stringutils.Sscanf(lines[1], "Register B: %d", &regB)
+	stringutils.Sscanf(lines[2], "Register C: %d", &regC)
 	instructionString := ""
-	fmt.Sscanf(lines[4], "Program: %s", &instructionString)
+	stringutils.Sscanf(lines[4], "Program: %s", &instructionString)
 	opCodes := strings.Split(instructionString, ",")
 	instructions := slices.Map(opCodes, parseInstruction)
 	return newMachine(regA, regB, regC, instructions)

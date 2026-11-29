@@ -56,7 +56,7 @@ func newCoord(i, j int) coord {
 
 func parseCoord(line string) coord {
 	var x, y int
-	_, _ = fmt.Sscanf(line, "%d,%d", &x, &y)
+	stringutils.Sscanf(line, "%d,%d", &x, &y)
 	return newCoord(y, x)
 }
 

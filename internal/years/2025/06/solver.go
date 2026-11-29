@@ -94,7 +94,6 @@ func (s *Solver) parseCephalopodProblems(lines []string) []problem {
 		if len(digits) > 0 {
 			newNumber := stringutils.Atoi(strings.Join(digits, ""))
 			newProblem.numbers = append(newProblem.numbers, newNumber)
-			digits = []string{}
 		} else {
 			problems = append(problems, newProblem)
 			newProblem = problem{}

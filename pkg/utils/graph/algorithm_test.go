@@ -151,21 +151,25 @@ func TestDijkstra(t *testing.T) {
 			testName:     "Simple test",
 			goal:         func(n int) bool { return n == 2 },
 			expectedPath: Path[int]{nodes: []int{1, 2}, cost: 1},
+			expectedCost: 1,
 		},
 		{
 			testName:     "Complex test",
 			goal:         func(n int) bool { return n == 4 },
 			expectedPath: Path[int]{nodes: []int{1, 2, 3, 4}, cost: 6},
+			expectedCost: 6,
 		},
 		{
 			testName:     "No path",
 			goal:         func(n int) bool { return n == 5 },
 			expectedPath: NoPath[int](),
+			expectedCost: 0,
 		},
 		{
 			testName:     "Same node",
 			goal:         func(n int) bool { return n == 1 },
 			expectedPath: Path[int]{nodes: []int{1}, cost: 0},
+			expectedCost: 0,
 		},
 	}
 	for _, tc := range testCases {

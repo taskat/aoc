@@ -69,8 +69,6 @@ func (c code) String() string {
 
 type coord = coordinate.Coordinate2D[int]
 
-type dir = coordinate.Direction
-
 type keypad map[rune]coord
 
 func numPad() keypad {

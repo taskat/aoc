@@ -92,7 +92,10 @@ func (m machine) minimalButtonPressesToMatchJoltage() int {
 		for j, wiring := range m.wirings {
 			coefficients[j] = float64(wiring[i])
 		}
-		lp.AddConstraint(coefficients, golp.EQ, float64(expectedJoltage))
+		err := lp.AddConstraint(coefficients, golp.EQ, float64(expectedJoltage))
+		if err != nil {
+			panic(err)
+		}
 	}
 	for i := range m.wirings {
 		lp.SetInt(i, true)

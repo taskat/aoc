@@ -6,6 +6,7 @@ import (
 
 	"github.com/taskat/aoc/internal/years/2025/days"
 	"github.com/taskat/aoc/pkg/utils/slices"
+	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
 
 // day is the day of the solver
@@ -46,7 +47,7 @@ type present struct {
 // It returns the parsed present and the number of lines consumed
 func parsePresents(lines []string) (present, int) {
 	var id int
-	fmt.Sscanf(lines[0], "%d:", &id)
+	stringutils.Sscanf(lines[0], "%d:", &id)
 	layout := [][]bool{}
 	size := 0
 	linesConsumed := 1
@@ -93,12 +94,12 @@ type region struct {
 func parseRegion(line string) region {
 	var width, height int
 	parts := strings.Split(line, ": ")
-	fmt.Sscanf(parts[0], "%dx%d", &width, &height)
+	stringutils.Sscanf(parts[0], "%dx%d", &width, &height)
 	parts = strings.Split(parts[1], " ")
 	presents := []int{}
 	for _, p := range parts {
 		var pid int
-		fmt.Sscanf(p, "%d", &pid)
+		stringutils.Sscanf(p, "%d", &pid)
 		presents = append(presents, pid)
 	}
 	return region{

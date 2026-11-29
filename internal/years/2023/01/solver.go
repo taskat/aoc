@@ -24,6 +24,8 @@ type Solver struct{}
 func (s *Solver) AddHyperParams(params ...string) {}
 
 // parse handle the common parsing logic for both parts
+//
+//nolint:unused
 func (s *Solver) parse(lines []string) {}
 
 // SolvePart1 solves part 1 of the puzzle

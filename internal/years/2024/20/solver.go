@@ -62,20 +62,6 @@ func (s *Solver) parse(lines []string) (*graph.Graph[coord], *graph.BaseNode[coo
 	return g, startNode, end
 }
 
-func hasOpposites(dirs []coordinate.Direction) bool {
-	if len(dirs) < 2 {
-		return false
-	}
-	for i := 0; i < len(dirs); i++ {
-		for j := i + 1; j < len(dirs); j++ {
-			if dirs[i].Opposite() == dirs[j] {
-				return true
-			}
-		}
-	}
-	return false
-}
-
 // SolvePart1 solves part 1 of the puzzle
 func (s *Solver) SolvePart1(lines []string) string {
 	g, startNode, _ := s.parse(lines)

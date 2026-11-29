@@ -53,10 +53,7 @@ type gate interface {
 
 func parseGate(line string) gate {
 	input1, input2, op, output := "", "", "", ""
-	_, err := fmt.Sscanf(line, "%s %s %s -> %s", &input1, &op, &input2, &output)
-	if err != nil {
-		panic(err)
-	}
+	stringutils.Sscanf(line, "%s %s %s -> %s", &input1, &op, &input2, &output)
 	base := baseGate{
 		input1: wire(input1),
 		input2: wire(input2),
@@ -260,7 +257,6 @@ func checkNthBit(gates []gate, n int, carry wire) (wire, []wire) {
 		} else {
 			// output is wrong
 			wrongs = append(wrongs, resultWire, zWire)
-			resultWire = zWire
 		}
 	}
 	resultCarry := findWire[*andGate](gates, carry, bitResult)

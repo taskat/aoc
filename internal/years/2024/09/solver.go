@@ -147,10 +147,6 @@ func (b block) isEmpty() bool {
 	return b.id == -1
 }
 
-func (b block) len() int {
-	return b.length
-}
-
 func (b block) move(len int) (moved block, remaining []block) {
 	if len >= b.length {
 		return b, []block{newEmptyBlock(b.length)}
