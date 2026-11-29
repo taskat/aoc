@@ -32,7 +32,7 @@ func RuneToInt(r rune) int {
 // Sscanf scans the string and parses into the format string
 // If there are any errors, it panics
 func Sscanf(s, format string, args ...any) {
-	_, err := fmt.Sscanf(s, format, args)
+	_, err := fmt.Sscanf(s, format, args...)
 	if err != nil {
 		panic(err)
 	}
