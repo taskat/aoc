@@ -10,6 +10,19 @@ env:
 
 jobs:
 
+  Lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Run Common Setup
+        uses: ./.github/actions/common-setup
+        with:
+          git_crypt_key: ${{ secrets.GIT_CRYPT_KEY }}
+
+      - name: Lint
+        run: make lint
+
   Test:
     runs-on: ubuntu-latest
     steps:
@@ -21,4 +34,4 @@ jobs:
           git_crypt_key: ${{ secrets.GIT_CRYPT_KEY }}
 
       - name: Test
-        run: go test -v ./...
+        run: make test
