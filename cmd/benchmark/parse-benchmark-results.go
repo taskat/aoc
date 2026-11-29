@@ -227,7 +227,7 @@ func parsePackageResult(lines []string, current DayResult) int {
 			continue
 		}
 		var _day, part, _runs, nsPerOp int
-		stringutils.Sscanf(line, "Benchmark_Day_%d_Part%d\t%d\t ns/op\t%d", &_day, &part, &_runs, &nsPerOp)
+		stringutils.Sscanf(line, "Benchmark_Day_%d_Part%d\t%d\t%d ns/op", &_day, &part, &_runs, &nsPerOp)
 		current.addBenchmarkResult(part, nsPerOp)
 	}
 	return len(lines)
