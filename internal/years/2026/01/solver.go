@@ -2,6 +2,7 @@ package day01
 
 import (
 	"github.com/taskat/aoc/internal/years/2026/days"
+	"github.com/taskat/aoc/pkg/utils/intutils"
 	"github.com/taskat/aoc/pkg/utils/maps"
 	"github.com/taskat/aoc/pkg/utils/slices"
 	"github.com/taskat/aoc/pkg/utils/stringutils"
@@ -28,18 +29,22 @@ func (s *Solver) parse(lines []string) {
 	s.ids = slices.Map(lines, stringutils.Atoi)
 }
 
-// SolvePart1 solves part 1 of the puzzle
-func (s *Solver) SolvePart1(lines []string) string {
+func (s *Solver) solve(lines []string, less func(int, int) bool) string {
 	s.parse(lines)
 	occurences := maps.Occurrences(s.ids)
 	keys := maps.Keys(occurences)
-	slices.Sort(keys, func(i, j int) bool { return occurences[i] > occurences[j] })
+	slices.Sort(keys, func(i, j int) bool { return less(occurences[i], occurences[j]) })
 	commons := keys[:3]
 	result := slices.Product(commons)
 	return stringutils.Itoa(result)
 }
 
+// SolvePart1 solves part 1 of the puzzle
+func (s *Solver) SolvePart1(lines []string) string {
+	return s.solve(lines, intutils.Gt)
+}
+
 // SolvePart2 solves part 2 of the puzzle
 func (s *Solver) SolvePart2(lines []string) string {
-	return ""
+	return s.solve(lines, intutils.Lt)
 }
