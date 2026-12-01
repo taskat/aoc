@@ -26,7 +26,7 @@
 				"files.eol": "\n",
 				"git.defaultBranchName": "master",
 				"go.vetOnSave": "off",
-				"go.lintTool": "golangci-lint-v2",
+				"go.lintTool": "golangci-lint",
             	"go.lintOnSave": "package"
 			},
 			"go.alternateTools": {

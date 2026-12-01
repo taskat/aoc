@@ -73,6 +73,78 @@ func TestDiff(t *testing.T) {
 	}
 }
 
+func TestGt(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.False},
+		{"a > b", 2, 1, assert.True},
+		{"a < b", 1, 2, assert.False},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Gt(tc.a, tc.b))
+		})
+	}
+}
+
+func TestGte(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.True},
+		{"a > b", 2, 1, assert.True},
+		{"a < b", 1, 2, assert.False},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Gte(tc.a, tc.b))
+		})
+	}
+}
+
+func TestLt(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.False},
+		{"a > b", 2, 1, assert.False},
+		{"a < b", 1, 2, assert.True},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Lt(tc.a, tc.b))
+		})
+	}
+}
+
+func TestLte(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.True},
+		{"a > b", 2, 1, assert.False},
+		{"a < b", 1, 2, assert.True},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Lte(tc.a, tc.b))
+		})
+	}
+}
+
 func TestLength(t *testing.T) {
 	testCases := []struct {
 		testName      string
