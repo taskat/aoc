@@ -25,6 +25,26 @@ func Diff[INT types.SignedInteger](a, b INT) INT {
 	return a - b
 }
 
+// Gt returns true if a > b
+func Gt[INT types.Integer](a, b INT) bool {
+	return a > b
+}
+
+// Gte returns true if a >= b
+func Gte[INT types.Integer](a, b INT) bool {
+	return a >= b
+}
+
+// Lt returns true if a < b
+func Lt[INT types.Integer](a, b INT) bool {
+	return a < b
+}
+
+// Lte returns true if a <= b
+func Lte[INT types.Integer](a, b INT) bool {
+	return a <= b
+}
+
 // Length returns the number of digits in the number
 func Length[INT types.SignedInteger](number INT) INT {
 	if number == 0 {
