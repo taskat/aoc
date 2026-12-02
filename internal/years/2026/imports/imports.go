@@ -4,4 +4,5 @@ package imports
 
 import (
 	_ "github.com/taskat/aoc/internal/years/2026/01"
+	_ "github.com/taskat/aoc/internal/years/2026/02"
 )
