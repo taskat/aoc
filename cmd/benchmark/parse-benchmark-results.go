@@ -7,9 +7,9 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"taskat/aoc/cmd/benchmark/result"
 
 	"github.com/taskat/aoc/pkg/common"
-	"github.com/taskat/aoc/pkg/utils/iterutils"
 	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
 
@@ -120,14 +120,14 @@ func (y YearResult) merge(other YearResult) {
 
 // DayResult represents the benchmark results for a day
 // It is a map of part to times
-type DayResult map[int]Times
+type DayResult map[int]result.Times
 
 // addBenchmarkResult adds a benchmark result for the given part
 // It appends the time to the list of times for that part
 // If the part doesn't exist, it creates it
 func (d DayResult) addBenchmarkResult(part int, t int) {
 	if d[part] == nil {
-		d[part] = make(Times, 0, 3)
+		d[part] = make(result.Times, 0, 3)
 	}
 	d[part] = append(d[part], t)
 }
@@ -147,47 +147,6 @@ func (d DayResult) getStars() int {
 // merge overrides the times for each part with the times from the other dayResult
 func (d DayResult) merge(other DayResult) {
 	maps.Copy(d, other)
-}
-
-// Times represents a list of benchmark Times
-// It is a slice of ints, where each int is a time in nanoseconds
-type Times []int
-
-// average returns the average time in nanoseconds
-// If there are no times, it returns 0
-func (t Times) average() int {
-	if len(t) == 0 {
-		return 0
-	}
-	sum := iterutils.Sum(iterutils.NewFromSlice(t))
-	return sum / len(t)
-}
-
-// MarshalJSON marshals the average time as a JSON number
-func (t Times) MarshalJSON() ([]byte, error) {
-	return fmt.Appendf(nil, "%d", t.average()), nil
-}
-
-// String returns a string representation of the times
-func (t Times) String() string {
-	if len(t) == 0 {
-		return "-"
-	}
-	avg := t.average()
-	if avg < 10_000_000 {
-		return fmt.Sprintf("%d μs", avg/1_000)
-	}
-	return fmt.Sprintf("%d ms", avg/1_000_000)
-}
-
-// UnmarshalJSON unmarshals a JSON number into a times slice with a single element
-func (t *Times) UnmarshalJSON(data []byte) error {
-	var avg int
-	if err := json.Unmarshal(data, &avg); err != nil {
-		return err
-	}
-	*t = append(*t, avg)
-	return nil
 }
 
 // parse parses the benchmark results from the given file
