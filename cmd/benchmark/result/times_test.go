@@ -6,6 +6,28 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestAppend(t *testing.T) {
+	testcases := []struct {
+		name          string
+		times         Times
+		elements      []int
+		expectedTimes Times
+	}{
+		{"empty, no append", Times{}, nil, Times{t: []int{}}},
+		{"empty, add value", Times{}, []int{1}, Times{t: []int{1}}},
+		{"empty, add values", Times{}, []int{1, 2}, Times{t: []int{1, 2}}},
+		{"contains values, no append", Times{t: []int{1}}, nil, Times{t: []int{1}}},
+		{"contains values, add value", Times{t: []int{1}}, []int{1}, Times{t: []int{1, 1}}},
+		{"contains values, add values", Times{t: []int{1}}, []int{1, 2}, Times{t: []int{1, 1, 2}}},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.times.Append(tc.elements...)
+			assert.Equal(t, tc.expectedTimes, tc.times)
+		})
+	}
+}
+
 func TestAverage(t *testing.T) {
 	testcases := []struct {
 		name            string
@@ -13,8 +35,8 @@ func TestAverage(t *testing.T) {
 		expectedAverage int
 	}{
 		{"no times", Times{}, 0},
-		{"single time", Times{1}, 1},
-		{"multiple times", Times{1, 2, 3}, 2},
+		{"single time", Times{t: []int{1}}, 1},
+		{"multiple times", Times{t: []int{1, 2, 3}}, 2},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -25,7 +47,7 @@ func TestAverage(t *testing.T) {
 }
 
 func TestMarshalJSON(t *testing.T) {
-	times := Times{2}
+	times := Times{t: []int{2}}
 	expectedJsonBytes := []byte("2")
 	actualBytes, actualErr := times.MarshalJSON()
 	assert.Equal(t, expectedJsonBytes, actualBytes)
@@ -39,10 +61,10 @@ func TestString(t *testing.T) {
 		expectedString string
 	}{
 		{"no times", Times{}, "-"},
-		{"rounding of microsecond", Times{1}, "0 μs"},
-		{"microsecond", Times{10_000}, "10 μs"},
-		{"milisecond limit", Times{10_000_000}, "10 ms"},
-		{"milisecond", Times{230_000_000}, "230 ms"},
+		{"rounding of microsecond", Times{t: []int{1}}, "0 μs"},
+		{"microsecond", Times{t: []int{10_000}}, "10 μs"},
+		{"milisecond limit", Times{t: []int{10_000_000}}, "10 ms"},
+		{"milisecond", Times{t: []int{230_000_000}}, "230 ms"},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -59,8 +81,8 @@ func TestUnmarshalJSON(t *testing.T) {
 		expectedTimes Times
 		assertError   func(assert.TestingT, any, ...any) bool
 	}{
-		{"No error", []byte("35"), Times{35}, assert.Nil},
-		{"Invalid bytes", []byte("apple"), Times(nil), assert.NotNil},
+		{"No error", []byte("35"), Times{t: []int{35}}, assert.Nil},
+		{"Invalid bytes", []byte("apple"), Times{t: nil}, assert.NotNil},
 	}
 	for _, tc := range testcases {
 		var times Times

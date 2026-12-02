@@ -9,16 +9,26 @@ import (
 
 // Times represents a list of benchmark Times
 // It is a slice of ints, where each int is a time in nanoseconds
-type Times []int
+type Times struct {
+	t []int
+}
+
+// Append appends the new element(s) to the slice
+func (t *Times) Append(elements ...int) {
+	if t.t == nil {
+		t.t = make([]int, 0, len(elements))
+	}
+	t.t = append(t.t, elements...)
+}
 
 // Average returns the Average time in nanoseconds
 // If there are no times, it returns 0
 func (t Times) Average() int {
-	if len(t) == 0 {
+	if len(t.t) == 0 {
 		return 0
 	}
-	sum := iterutils.Sum(iterutils.NewFromSlice(t))
-	return sum / len(t)
+	sum := iterutils.Sum(iterutils.NewFromSlice(t.t))
+	return sum / len(t.t)
 }
 
 // MarshalJSON marshals the average time as a JSON number
@@ -28,7 +38,7 @@ func (t Times) MarshalJSON() ([]byte, error) {
 
 // String returns a string representation of the times
 func (t Times) String() string {
-	if len(t) == 0 {
+	if len(t.t) == 0 {
 		return "-"
 	}
 	avg := t.Average()
@@ -45,6 +55,6 @@ func (t *Times) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
-	*t = append(*t, avg)
+	t.t = append(t.t, avg)
 	return nil
 }
