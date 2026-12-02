@@ -34,7 +34,8 @@ func FromFile(file string) FullResult {
 // getYear gets the yearResult for the given year, creating it if it doesn't exist
 func (f FullResult) getYear(year int) result.YearResult {
 	if f[year] == nil {
-		f[year] = make(result.YearResult)
+		var yr result.YearResult
+		f[year] = yr
 	}
 	return f[year]
 }

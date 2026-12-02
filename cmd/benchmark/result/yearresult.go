@@ -1,11 +1,17 @@
 package result
 
+type YearResult interface {
+	GetDay(day int) DayResult
+	GetStars() int
+	Merge(other YearResult)
+}
+
 // YearResult represents the benchmark results for a year
 // It is a map of day to dayResult
-type YearResult map[int]DayResult
+type yearResult map[int]DayResult
 
 // GetDay gets the dayResult for the given day, creating it if it doesn't exist
-func (y YearResult) GetDay(day int) DayResult {
+func (y yearResult) GetDay(day int) DayResult {
 	if y[day] == nil {
 		y[day] = make(dayResult)
 	}
@@ -13,7 +19,7 @@ func (y YearResult) GetDay(day int) DayResult {
 }
 
 // GetStars returns the number of stars collected in this year
-func (y YearResult) GetStars() int {
+func (y yearResult) GetStars() int {
 	count := 0
 	for _, dr := range y {
 		count += dr.GetStars()
@@ -22,8 +28,12 @@ func (y YearResult) GetStars() int {
 }
 
 // merge merges another yearResult into this one
-func (y YearResult) Merge(other YearResult) {
-	for day, dr := range other {
+func (y yearResult) Merge(other YearResult) {
+	otherYearResult, ok := other.(yearResult)
+	if !ok {
+		panic("not yearResult")
+	}
+	for day, dr := range otherYearResult {
 		y.GetDay(day).Merge(dr)
 	}
 }
