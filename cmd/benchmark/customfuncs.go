@@ -7,8 +7,20 @@ import (
 )
 
 const (
-	star = "⭐"
+	star            = "⭐"
+	dailyStarNumber = 2
 )
+
+type StarCountRule struct {
+	beforeYear int
+	starCount  int
+}
+
+var rules = [3]StarCountRule{
+	{2015, 0},
+	{2025, 50},
+	{9999, 24},
+}
 
 // collectedStars returns the total number of stars collected across all years
 func collectedStars(results FullResult) int {
@@ -54,19 +66,28 @@ func starString() string {
 // totalStars returns the total number of stars available up to the current day in December of the current year
 func totalStars() int {
 	thisYear := time.Now().Year()
-	return (thisYear-2015)*50 + yearlyMaxStars(thisYear)
+	count := 0
+	previousYear := 0
+	for _, rule := range rules {
+		if thisYear < rule.beforeYear {
+			count += (thisYear - previousYear) * rule.starCount
+			return count + yearlyMaxStars(thisYear)
+		}
+		count += (rule.beforeYear - previousYear) * rule.starCount
+		previousYear = rule.beforeYear
+	}
+	panic("invalid year")
 }
 
 // yearlyMaxTheoreticalStars returns the theoretical maximum number of stars
 // available in a given year. It does not take the current date into calculation
 func yearlyMaxTheoreticalStars(year int) int {
-	if year < 2015 {
-		return 0
+	for _, rule := range rules {
+		if year < rule.beforeYear {
+			return rule.starCount
+		}
 	}
-	if year < 2025 {
-		return 50
-	}
-	return 24
+	panic("invalid year")
 }
 
 // yearlyMaxStars returns the maximum stars for a given year
@@ -83,7 +104,7 @@ func yearlyMaxStars(year int) int {
 		return 0
 	}
 	today := time.Now().Day()
-	return max(today*2, yearlyMaxTheoreticalStars(year))
+	return min(today*dailyStarNumber, yearlyMaxTheoreticalStars(year))
 }
 
 // yearlyStars returns the number of stars collected in a given year
