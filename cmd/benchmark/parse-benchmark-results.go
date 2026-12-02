@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"maps"
 	"os"
 	"strconv"
 	"strings"
@@ -15,7 +14,7 @@ import (
 
 // FullResult represents the full benchmark results
 // It is a map of year to yearResult
-type FullResult map[int]YearResult
+type FullResult map[int]result.YearResult
 
 // FromFile reads the benchmark results from the given file
 func FromFile(file string) FullResult {
@@ -33,9 +32,9 @@ func FromFile(file string) FullResult {
 }
 
 // getYear gets the yearResult for the given year, creating it if it doesn't exist
-func (f FullResult) getYear(year int) YearResult {
+func (f FullResult) getYear(year int) result.YearResult {
 	if f[year] == nil {
-		f[year] = make(YearResult)
+		f[year] = make(result.YearResult)
 	}
 	return f[year]
 }
@@ -56,7 +55,7 @@ func (f FullResult) MarshalJSON() ([]byte, error) {
 // merge merges another fullResult into this one
 func (f FullResult) merge(other FullResult) {
 	for year, yr := range other {
-		f.getYear(year).merge(yr)
+		f.getYear(year).Merge(yr)
 	}
 }
 
@@ -90,65 +89,6 @@ func (f FullResult) saveToFile(file string) {
 	common.QuitIfError(err, "Error writing "+file+":")
 }
 
-// YearResult represents the benchmark results for a year
-// It is a map of day to dayResult
-type YearResult map[int]DayResult
-
-// getDay gets the dayResult for the given day, creating it if it doesn't exist
-func (y YearResult) getDay(day int) DayResult {
-	if y[day] == nil {
-		y[day] = make(DayResult)
-	}
-	return y[day]
-}
-
-// getStars returns the number of stars collected in this year
-func (y YearResult) getStars() int {
-	count := 0
-	for _, dr := range y {
-		count += dr.getStars()
-	}
-	return count
-}
-
-// merge merges another yearResult into this one
-func (y YearResult) merge(other YearResult) {
-	for day, dr := range other {
-		y.getDay(day).merge(dr)
-	}
-}
-
-// DayResult represents the benchmark results for a day
-// It is a map of part to times
-type DayResult map[int]result.Times
-
-// addBenchmarkResult adds a benchmark result for the given part
-// It appends the time to the list of times for that part
-// If the part doesn't exist, it creates it
-func (d DayResult) addBenchmarkResult(part int, t int) {
-	if d[part] == nil {
-		d[part] = make(result.Times, 0, 3)
-	}
-	d[part] = append(d[part], t)
-}
-
-// getStars returns the number of stars collected for this day
-func (d DayResult) getStars() int {
-	count := 0
-	if _, ok := d[1]; ok {
-		count++
-	}
-	if _, ok := d[2]; ok {
-		count++
-	}
-	return count
-}
-
-// merge overrides the times for each part with the times from the other dayResult
-func (d DayResult) merge(other DayResult) {
-	maps.Copy(d, other)
-}
-
 // parse parses the benchmark results from the given file
 func parse(file string) FullResult {
 	data, err := os.ReadFile(file)
@@ -161,7 +101,7 @@ func parse(file string) FullResult {
 			var currentYear, currentDay int
 			stringutils.Sscanf(line, "pkg: github.com/taskat/aoc/internal/years/%d/%d", &currentYear, &currentDay)
 			yearResult := allResults.getYear(currentYear)
-			dayResult := yearResult.getDay(currentDay)
+			dayResult := yearResult.GetDay(currentDay)
 			offset := parsePackageResult(lines[i+1:], dayResult)
 			i += offset
 		}
@@ -171,7 +111,7 @@ func parse(file string) FullResult {
 
 // parsePackageResult parses the benchmark results for a single package
 // It returns the number of lines parsed
-func parsePackageResult(lines []string, current DayResult) int {
+func parsePackageResult(lines []string, current result.DayResult) int {
 	for i, line := range lines {
 		if strings.HasPrefix(line, "PASS") {
 			return i
@@ -194,7 +134,7 @@ func parsePackageResult(lines []string, current DayResult) int {
 		if err != nil {
 			continue
 		}
-		current.addBenchmarkResult(part, int(ns))
+		current.AddBenchmarkResult(part, int(ns))
 	}
 	return len(lines)
 }

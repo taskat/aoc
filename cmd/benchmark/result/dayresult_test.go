@@ -8,6 +8,7 @@ import (
 
 type timesMock struct {
 	valuesAppended []int
+	times
 }
 
 func (t *timesMock) Append(values ...int) {
@@ -17,28 +18,48 @@ func (t *timesMock) Append(values ...int) {
 func (timesMock) String() string { return "" }
 
 func TestAddBenchmarkResult(t *testing.T) {
-	dayResult := DayResult{
+	dr := dayResult{
 		1: &timesMock{},
 		2: &timesMock{},
 	}
-	dayResult.AddBenchmarkResult(1, 2)
-	expectedDayResult := DayResult{
+	dr.AddBenchmarkResult(1, 2)
+	expectedDayResult := dayResult{
 		1: &timesMock{valuesAppended: []int{2}},
 		2: &timesMock{},
 	}
-	assert.Equal(t, expectedDayResult, dayResult)
+	assert.Equal(t, expectedDayResult, dr)
 }
 
-func TestGetStars(t *testing.T) {
+func TestGetPart(t *testing.T) {
+	testcases := []struct {
+		name          string
+		part          int
+		dayResult     dayResult
+		expectedTimes Times
+		expectedOk    bool
+	}{
+		{"part exists", 1, dayResult{1: &timesMock{valuesAppended: []int{1}}}, &timesMock{valuesAppended: []int{1}}, true},
+		{"part not exists", 2, dayResult{1: &timesMock{valuesAppended: []int{1}}}, nil, false},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			actualTimes, actualOk := tc.dayResult.GetPart(tc.part)
+			assert.Equal(t, tc.expectedTimes, actualTimes)
+			assert.Equal(t, tc.expectedOk, actualOk)
+		})
+	}
+}
+
+func TestDayResultGetStars(t *testing.T) {
 	testcases := []struct {
 		name          string
 		dayResult     DayResult
 		expectedStars int
 	}{
-		{"no stars", DayResult{}, 0},
-		{"part one", DayResult{1: &timesMock{}}, 1},
-		{"part two", DayResult{2: &timesMock{}}, 1},
-		{"both parts", DayResult{1: &timesMock{}, 2: &timesMock{}}, 2},
+		{"no stars", dayResult{}, 0},
+		{"part one", dayResult{1: &timesMock{}}, 1},
+		{"part two", dayResult{2: &timesMock{}}, 1},
+		{"both parts", dayResult{1: &timesMock{}, 2: &timesMock{}}, 2},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -48,16 +69,16 @@ func TestGetStars(t *testing.T) {
 	}
 }
 
-func TestMerge(t *testing.T) {
+func TestDayResultMerge(t *testing.T) {
 	testcases := []struct {
 		name              string
 		dayResult         DayResult
 		other             DayResult
 		expectedDayResult DayResult
 	}{
-		{"no new values", DayResult{1: &timesMock{}}, DayResult{}, DayResult{1: &timesMock{}}},
-		{"merge, no override", DayResult{1: &timesMock{}}, DayResult{2: &timesMock{}}, DayResult{1: &timesMock{}, 2: &timesMock{}}},
-		{"override", DayResult{1: &timesMock{valuesAppended: []int{1}}}, DayResult{1: &timesMock{valuesAppended: []int{2}}}, DayResult{1: &timesMock{valuesAppended: []int{2}}}},
+		{"no new values", dayResult{1: &timesMock{}}, dayResult{}, dayResult{1: &timesMock{}}},
+		{"merge, no override", dayResult{1: &timesMock{}}, dayResult{2: &timesMock{}}, dayResult{1: &timesMock{}, 2: &timesMock{}}},
+		{"override", dayResult{1: &timesMock{valuesAppended: []int{1}}}, dayResult{1: &timesMock{valuesAppended: []int{2}}}, dayResult{1: &timesMock{valuesAppended: []int{2}}}},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {

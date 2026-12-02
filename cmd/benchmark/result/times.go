@@ -7,14 +7,22 @@ import (
 	"github.com/taskat/aoc/pkg/utils/iterutils"
 )
 
+type Times interface {
+	Append(elements ...int)
+	Average() int
+	json.Marshaler
+	fmt.Stringer
+	json.Unmarshaler
+}
+
 // Times represents a list of benchmark Times
 // It is a slice of ints, where each int is a time in nanoseconds
-type Times struct {
+type times struct {
 	t []int
 }
 
 // Append appends the new element(s) to the slice
-func (t *Times) Append(elements ...int) {
+func (t *times) Append(elements ...int) {
 	if t.t == nil {
 		t.t = make([]int, 0, len(elements))
 	}
@@ -23,7 +31,7 @@ func (t *Times) Append(elements ...int) {
 
 // Average returns the Average time in nanoseconds
 // If there are no times, it returns 0
-func (t Times) Average() int {
+func (t times) Average() int {
 	if len(t.t) == 0 {
 		return 0
 	}
@@ -32,12 +40,12 @@ func (t Times) Average() int {
 }
 
 // MarshalJSON marshals the average time as a JSON number
-func (t Times) MarshalJSON() ([]byte, error) {
+func (t times) MarshalJSON() ([]byte, error) {
 	return fmt.Appendf(nil, "%d", t.Average()), nil
 }
 
 // String returns a string representation of the times
-func (t Times) String() string {
+func (t times) String() string {
 	if len(t.t) == 0 {
 		return "-"
 	}
@@ -49,7 +57,7 @@ func (t Times) String() string {
 }
 
 // UnmarshalJSON unmarshals a JSON number into a times slice with a single element
-func (t *Times) UnmarshalJSON(data []byte) error {
+func (t *times) UnmarshalJSON(data []byte) error {
 	var avg int
 	err := json.Unmarshal(data, &avg)
 	if err != nil {
