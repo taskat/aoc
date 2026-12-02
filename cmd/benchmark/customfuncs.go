@@ -45,7 +45,7 @@ func customFuncMap() template.FuncMap {
 		"totalStars":     totalStars,
 		"starString":     starString,
 		"yearlyMaxStars": yearlyMaxStars,
-		"yearlyStars":    yearlyStars,
+		"yearlyStars":    result.YearResult.GetStars,
 	}
 }
 
@@ -110,9 +110,4 @@ func yearlyMaxStars(year int) int {
 	}
 	today := time.Now().Day()
 	return min(today*dailyStarNumber, yearlyMaxTheoreticalStars(year))
-}
-
-// yearlyStars returns the number of stars collected in a given year
-func yearlyStars(year result.YearResult) int {
-	return year.GetStars()
 }

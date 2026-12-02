@@ -6,6 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+type yearResultMock struct {
+	yearResult
+}
+
 type dayResultMock struct {
 	stars int
 	dayResult
@@ -77,4 +81,7 @@ func TestYearResultMerge(t *testing.T) {
 	yr1 := yearResult{1: dayResult{}}
 	yr2 := yearResult{1: dayResultMock{}}
 	assert.Panics(t, func() { yr1.Merge(yr2) })
+
+	yr3 := yearResultMock{}
+	assert.Panics(t, func() { yr1.Merge(yr3) })
 }

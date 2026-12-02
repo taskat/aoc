@@ -86,4 +86,8 @@ func TestDayResultMerge(t *testing.T) {
 			assert.Equal(t, tc.expectedDayResult, tc.dayResult)
 		})
 	}
+	// test for panic
+	d1 := dayResult{}
+	d2 := dayResultMock{}
+	assert.Panics(t, func() { d1.Merge(d2) })
 }
