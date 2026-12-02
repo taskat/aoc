@@ -1,6 +1,7 @@
 package main
 
 import (
+	"taskat/aoc/cmd/benchmark/result"
 	"testing"
 	"time"
 
@@ -15,33 +16,48 @@ func patchDate(year int, month time.Month, day int) {
 	})
 }
 
-func TestCollectedStart(t *testing.T) {
+type yearResultMock struct {
+	stars int
+	result.YearResult
+}
+
+func (y yearResultMock) GetStars() int {
+	return y.stars
+}
+
+type dayResultMock struct {
+	stars int
+	part  result.Times
+	found bool
+	result.DayResult
+}
+
+func (d dayResultMock) GetPart(int) (result.Times, bool) {
+	return d.part, d.found
+}
+
+func (d dayResultMock) GetStars() int {
+	return d.stars
+}
+
+type timesMock struct {
+	result.Times
+}
+
+func (timesMock) String() string {
+	return "timesmock"
+}
+
+func TestCollectedStars(t *testing.T) {
 	testcases := []struct {
 		name          string
 		input         FullResult
 		expectedTotal int
 	}{
 		{"empty result", FullResult{}, 0},
-		{"empty years", FullResult{2015: YearResult{}, 2016: YearResult{}}, 0},
-		{"one year with one day", FullResult{2015: YearResult{1: DayResult{1: Times{1}}}}, 1},
-		{"one year, with multiple days",
-			FullResult{2015: YearResult{
-				1: DayResult{1: Times{1}, 2: Times{2, 3}},
-				2: DayResult{1: Times{4, 5, 6}}}},
-			3,
-		},
-		{
-			"multiple years",
-			FullResult{
-				2015: YearResult{
-					1: DayResult{1: Times{1}, 2: Times{2, 3}},
-					2: DayResult{1: Times{4, 5, 6}}},
-				2016: YearResult{
-					1: DayResult{1: Times{7}, 2: Times{8, 9}},
-					2: DayResult{1: Times{10}}},
-			},
-			6,
-		},
+		{"empty years", FullResult{2015: yearResultMock{stars: 0}, 2016: yearResultMock{stars: 0}}, 0},
+		{"one year", FullResult{2015: yearResultMock{stars: 1}}, 1},
+		{"multiple years", FullResult{2015: yearResultMock{stars: 2}, 2016: yearResultMock{stars: 3}}, 5},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -64,14 +80,13 @@ func TestCustomFuncMap(t *testing.T) {
 func TestDailyStars(t *testing.T) {
 	testcases := []struct {
 		name          string
-		dayResult     DayResult
+		dayResult     dayResult
 		expectedStars string
 	}{
-		{"empty result", DayResult{}, ""},
-		{"no star", DayResult{0: Times{1}}, ""},
-		{"one star", DayResult{1: Times{1}}, "⭐"},
-		{"two stars", DayResult{1: Times{1}, 2: Times{2}}, "⭐⭐"},
-		{"two stars, but 3 results", DayResult{1: Times{1}, 2: Times{2}, 3: Times{3}}, "⭐⭐"},
+		{"empty result", dayResultMock{}, ""},
+		{"no star", dayResultMock{stars: 0}, ""},
+		{"one star", dayResultMock{stars: 1}, "⭐"},
+		{"two stars", dayResultMock{stars: 2}, "⭐⭐"},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -84,13 +99,13 @@ func TestDailyStars(t *testing.T) {
 func TestPartTime(t *testing.T) {
 	testcases := []struct {
 		name         string
-		dayResult    DayResult
+		dayResult    result.DayResult
 		part         int
 		expectedTime string
 	}{
-		{"empty result", DayResult{}, 1, "-"},
-		{"part not found", DayResult{1: Times{1}}, 2, "-"},
-		{"part found", DayResult{1: Times{100_000}, 2: Times{2}}, 1, "100 μs"},
+		{"empty result", dayResultMock{}, 1, "-"},
+		{"part not found", dayResultMock{part: nil, found: false}, 2, "-"},
+		{"part found", dayResultMock{part: timesMock{}, found: true}, 1, "timesmock"},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {

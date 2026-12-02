@@ -2,6 +2,7 @@ package main
 
 import (
 	"strings"
+	"taskat/aoc/cmd/benchmark/result"
 	"text/template"
 	"time"
 )
@@ -22,11 +23,15 @@ var rules = [3]StarCountRule{
 	{9999, 24},
 }
 
+type dayResult interface {
+	GetStars() int
+}
+
 // collectedStars returns the total number of stars collected across all years
 func collectedStars(results FullResult) int {
 	total := 0
 	for _, year := range results {
-		total += year.getStars()
+		total += year.GetStars()
 	}
 	return total
 }
@@ -45,13 +50,13 @@ func customFuncMap() template.FuncMap {
 }
 
 // dailyStars returns a string of star emojis representing the number of stars collected for a day
-func dailyStars(day DayResult) string {
-	return strings.Repeat(star, day.getStars())
+func dailyStars(day dayResult) string {
+	return strings.Repeat(star, day.GetStars())
 }
 
 // partTime returns the time taken for a specific part of a day
-func partTime(day DayResult, part int) string {
-	times, ok := day[part]
+func partTime(day result.DayResult, part int) string {
+	times, ok := day.GetPart(part)
 	if !ok {
 		return "-"
 	}
@@ -108,6 +113,6 @@ func yearlyMaxStars(year int) int {
 }
 
 // yearlyStars returns the number of stars collected in a given year
-func yearlyStars(year YearResult) int {
-	return year.getStars()
+func yearlyStars(year result.YearResult) int {
+	return year.GetStars()
 }

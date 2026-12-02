@@ -30,7 +30,12 @@ func instantiateFile(src, dest string, values templateValues) {
 	fmt.Println("Creating file", dest, "from", src)
 	f, err := os.Create(dest)
 	common.QuitIfError(err, "Error creating file:")
-	defer f.Close()
+	defer func() {
+		err := f.Close()
+		if err != nil {
+			panic(err)
+		}
+	}()
 	if strings.HasSuffix(f.Name(), ".txt") {
 		return
 	}
