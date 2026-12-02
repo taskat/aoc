@@ -27,19 +27,10 @@ type dayResult interface {
 	GetStars() int
 }
 
-// collectedStars returns the total number of stars collected across all years
-func collectedStars(results FullResult) int {
-	total := 0
-	for _, year := range results {
-		total += year.GetStars()
-	}
-	return total
-}
-
 // customFuncMap returns a template.FuncMap with custom functions for templates
 func customFuncMap() template.FuncMap {
 	return template.FuncMap{
-		"collectedStars": collectedStars,
+		"collectedStars": result.FullResult.GetStars,
 		"dailyStars":     dailyStars,
 		"partTime":       partTime,
 		"totalStars":     totalStars,

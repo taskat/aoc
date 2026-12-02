@@ -48,25 +48,6 @@ func (timesMock) String() string {
 	return "timesmock"
 }
 
-func TestCollectedStars(t *testing.T) {
-	testcases := []struct {
-		name          string
-		input         FullResult
-		expectedTotal int
-	}{
-		{"empty result", FullResult{}, 0},
-		{"empty years", FullResult{2015: yearResultMock{stars: 0}, 2016: yearResultMock{stars: 0}}, 0},
-		{"one year", FullResult{2015: yearResultMock{stars: 1}}, 1},
-		{"multiple years", FullResult{2015: yearResultMock{stars: 2}, 2016: yearResultMock{stars: 3}}, 5},
-	}
-	for _, tc := range testcases {
-		t.Run(tc.name, func(t *testing.T) {
-			actual := collectedStars(tc.input)
-			assert.Equal(t, tc.expectedTotal, actual)
-		})
-	}
-}
-
 func TestCustomFuncMap(t *testing.T) {
 	funcs := customFuncMap()
 	assert.Equal(t, 7, len(funcs))

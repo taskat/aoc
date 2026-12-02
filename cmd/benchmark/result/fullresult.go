@@ -12,6 +12,7 @@ import (
 )
 
 type FullResult interface {
+	GetStars() int
 	GetYear(year int) YearResult
 	json.Marshaler
 	Merge(other FullResult)
@@ -38,6 +39,15 @@ func FromFile(file string) FullResult {
 	err = json.Unmarshal(bytes, &existing)
 	common.QuitIfError(err, "Error unmarshalling "+file+":")
 	return existing
+}
+
+// GetStars returns the sum of the stars from the years
+func (f fullResult) GetStars() int {
+	total := 0
+	for _, year := range f {
+		total += year.GetStars()
+	}
+	return total
 }
 
 // GetYear gets the yearResult for the given year, creating it if it doesn't exist
@@ -75,15 +85,17 @@ func (f fullResult) Merge(other FullResult) {
 // UnmarshalJSON unmarshals a JSON object into a fullResult
 // It ignores the comment at the top
 func (f *fullResult) UnmarshalJSON(data []byte) error {
-	type Alias fullResult
-	aux := &struct {
-		Result Alias
+	aux := struct {
+		Result map[int]yearResult
 	}{}
-	err := json.Unmarshal(data, &aux)
-	if err != nil {
+	if err := json.Unmarshal(data, &aux); err != nil {
 		return err
 	}
-	*f = fullResult(aux.Result)
+	res := make(fullResult, len(aux.Result))
+	for year, yr := range aux.Result {
+		res[year] = yr
+	}
+	*f = res
 	return nil
 }
 

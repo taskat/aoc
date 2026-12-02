@@ -7,7 +7,20 @@ import (
 )
 
 type yearResultMock struct {
+	stars int
 	yearResult
+}
+
+func (y yearResultMock) GetStars() int {
+	return y.stars
+}
+
+func (y *yearResultMock) Merge(other YearResult) {
+	otherMock, ok := other.(*yearResultMock)
+	if !ok {
+		panic("not yearResultMock")
+	}
+	y.stars = otherMock.stars
 }
 
 type dayResultMock struct {
@@ -19,7 +32,13 @@ func (d dayResultMock) GetStars() int {
 	return d.stars
 }
 
-func (d dayResultMock) Merge(DayResult) {}
+func (d *dayResultMock) Merge(other DayResult) {
+	otherMock, ok := other.(*dayResultMock)
+	if !ok {
+		panic("not dayResultMock")
+	}
+	d.stars = otherMock.stars
+}
 
 func TestGetDay(t *testing.T) {
 	testcases := []struct {
@@ -49,8 +68,8 @@ func TestYearResultGetStars(t *testing.T) {
 		expectedStars int
 	}{
 		{"empty year", yearResult{}, 0},
-		{"single day", yearResult{1: dayResultMock{stars: 2}}, 2},
-		{"multiple days", yearResult{1: dayResultMock{stars: 2}, 2: dayResultMock{stars: 1}}, 3},
+		{"single day", yearResult{1: &dayResultMock{stars: 2}}, 2},
+		{"multiple days", yearResult{1: &dayResultMock{stars: 2}, 2: &dayResultMock{stars: 1}}, 3},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -67,9 +86,9 @@ func TestYearResultMerge(t *testing.T) {
 		other              yearResult
 		expectedYearResult yearResult
 	}{
-		{"no new values", yearResult{1: dayResultMock{}}, yearResult{}, yearResult{1: dayResultMock{}}},
-		{"merge, no override", yearResult{1: dayResultMock{}, 2: dayResultMock{}}, yearResult{2: dayResultMock{}}, yearResult{1: dayResultMock{}, 2: dayResultMock{}}},
-		{"override", yearResult{1: dayResultMock{stars: 1}}, yearResult{1: dayResultMock{stars: 2}}, yearResult{1: dayResultMock{stars: 1}}},
+		{"no new values", yearResult{1: &dayResultMock{}}, yearResult{}, yearResult{1: &dayResultMock{}}},
+		{"merge, no override", yearResult{1: &dayResultMock{}, 2: &dayResultMock{}}, yearResult{2: &dayResultMock{}}, yearResult{1: &dayResultMock{}, 2: &dayResultMock{}}},
+		{"override", yearResult{1: &dayResultMock{stars: 1}}, yearResult{1: &dayResultMock{stars: 2}}, yearResult{1: &dayResultMock{stars: 2}}},
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -79,9 +98,9 @@ func TestYearResultMerge(t *testing.T) {
 	}
 	// test for panic
 	yr1 := yearResult{1: dayResult{}}
-	yr2 := yearResult{1: dayResultMock{}}
+	yr2 := yearResult{1: &dayResultMock{}}
 	assert.Panics(t, func() { yr1.Merge(yr2) })
 
-	yr3 := yearResultMock{}
+	yr3 := &yearResultMock{}
 	assert.Panics(t, func() { yr1.Merge(yr3) })
 }

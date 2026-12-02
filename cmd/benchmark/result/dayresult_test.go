@@ -88,6 +88,6 @@ func TestDayResultMerge(t *testing.T) {
 	}
 	// test for panic
 	d1 := dayResult{}
-	d2 := dayResultMock{}
+	d2 := &dayResultMock{}
 	assert.Panics(t, func() { d1.Merge(d2) })
 }
