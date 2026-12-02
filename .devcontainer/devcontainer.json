@@ -28,12 +28,13 @@
 				"go.vetOnSave": "off",
 				"go.lintTool": "golangci-lint",
             	"go.lintOnSave": "package"
-			},
-			"go.alternateTools": {
-				"golangci-lint-v2": "/go/bin/golangci-lint"
 			}
 		}
 	},
 	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	"remoteUser": "root"
-}
+	"remoteUser": "root",
+	"mounts": [
+		"source=${localEnv:HOME}/.ssh/id_ed25519_personal.pub,target=/root/.ssh-pub/personal.pub,type=bind,readonly"
+	],
+	"postCreateCommand": "mkdir -p /root/.ssh && printf 'Host github.com\\n  IdentityFile /root/.ssh-pub/personal.pub\\n  IdentitiesOnly yes\\n' > /root/.ssh/config"
+	}
