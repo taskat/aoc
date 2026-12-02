@@ -2,6 +2,7 @@ package day02
 
 import (
 	"github.com/taskat/aoc/internal/years/2026/days"
+	"github.com/taskat/aoc/pkg/utils/maps"
 	"github.com/taskat/aoc/pkg/utils/slices"
 	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
@@ -16,11 +17,18 @@ func init() {
 
 // Solver implements the puzzle solver for day 02
 type Solver struct {
-	path string
+	waypoints []rune
+	path      string
 }
 
 // AddHyperParams adds hyper parameters to the solver
-func (s *Solver) AddHyperParams(params ...string) {}
+func (s *Solver) AddHyperParams(params ...string) {
+	if len(params) == 0 {
+		s.waypoints = []rune("roygbv")
+		return
+	}
+	s.waypoints = []rune(params[0])
+}
 
 // parse handle the common parsing logic for both parts
 func (s *Solver) parse(lines []string) {
@@ -33,7 +41,7 @@ func (s *Solver) SolvePart1(lines []string) string {
 	current := 'r'
 	totalDistance := 0
 	for _, r := range s.path {
-		totalDistance += distance(current, r)
+		totalDistance += s.distance(current, r)
 		current = r
 	}
 	return stringutils.Itoa(totalDistance)
@@ -41,21 +49,43 @@ func (s *Solver) SolvePart1(lines []string) string {
 
 // SolvePart2 solves part 2 of the puzzle
 func (s *Solver) SolvePart2(lines []string) string {
-	return ""
+	s.parse(lines)
+	occurences := maps.Occurrences([]rune(s.path))
+	start := 'r'
+	current := start
+	currentIndex := slices.FindIndex(s.waypoints, func(r rune) bool { return r == current })
+	nextIndex := func() int {
+		return (currentIndex + len(s.waypoints) - 1) % len(s.waypoints)
+	}
+	totalDistance := 0
+	prev := current
+	for {
+		if occurences[current] > 0 {
+			totalDistance += s.distance(prev, current)
+			totalDistance += len(s.waypoints) * (occurences[current] - 1)
+			prev = current
+		}
+		currentIndex = nextIndex()
+		current = s.waypoints[currentIndex]
+		if current == start {
+			break
+		}
+	}
+	return stringutils.Itoa(totalDistance)
 }
 
-func distance(current, next rune) int {
-	order := []rune("roygbv")
+func (s Solver) distance(current, next rune) int {
 	isRune := func(goal rune) func(rune) bool {
 		return func(r rune) bool {
 			return r == goal
 		}
 	}
-	currentIndex := slices.FindIndex(order, isRune(current))
-	nextIndex := slices.FindIndex(order, isRune(next))
+	currentIndex := slices.FindIndex(s.waypoints, isRune(current))
+	nextIndex := slices.FindIndex(s.waypoints, isRune(next))
 	offset := 0
 	if nextIndex <= currentIndex {
-		offset = len(order)
+		offset = len(s.waypoints)
 	}
-	return nextIndex + offset - currentIndex
+	result := nextIndex + offset - currentIndex
+	return result
 }

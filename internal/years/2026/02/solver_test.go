@@ -53,8 +53,11 @@ func Test_Day_02_Part2(t *testing.T) {
 		expectedValue string
 		hyperParams   []string
 	}{
-		{"Test 1", config.TestInput(1), "", nil},
-		{"Real", config.RealInput{}, "", nil},
+		{"Test 5", config.TestInput(5), "32", nil},
+		{"Test 6", config.TestInput(6), "33", nil},
+		{"Test 7", config.TestInput(7), "55", nil},
+		{"Test 8", config.TestInput(8), "103", nil},
+		{"Real", config.RealInput{}, "5965", nil},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
