@@ -2,9 +2,14 @@ package result
 
 import "maps"
 
+type times interface {
+	Append(...int)
+	String() string
+}
+
 // DayResult represents the benchmark results for a day
 // It is a map of part to times
-type DayResult map[int]Times
+type DayResult map[int]times
 
 // AddBenchmarkResult adds a benchmark result for the given part
 // It appends the time to the list of times for that part
