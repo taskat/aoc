@@ -1,4 +1,4 @@
-package main
+package result
 
 import (
 	"encoding/json"
@@ -6,22 +6,31 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"taskat/aoc/cmd/benchmark/result"
 
 	"github.com/taskat/aoc/pkg/common"
 	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
 
+type FullResult interface {
+	GetYear(year int) YearResult
+	json.Marshaler
+	Merge(other FullResult)
+	SaveToFile(file string)
+	json.Unmarshaler
+	UpdateResults(file string)
+}
+
 // FullResult represents the full benchmark results
 // It is a map of year to yearResult
-type FullResult map[int]result.YearResult
+type fullResult map[int]YearResult
 
 // FromFile reads the benchmark results from the given file
 func FromFile(file string) FullResult {
 	bytes, err := os.ReadFile(file)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return make(FullResult)
+			fr := make(fullResult)
+			return &fr
 		}
 		common.QuitIfError(err, "Error reading "+file+":")
 	}
@@ -31,19 +40,18 @@ func FromFile(file string) FullResult {
 	return existing
 }
 
-// getYear gets the yearResult for the given year, creating it if it doesn't exist
-func (f FullResult) getYear(year int) result.YearResult {
+// GetYear gets the yearResult for the given year, creating it if it doesn't exist
+func (f fullResult) GetYear(year int) YearResult {
 	if f[year] == nil {
-		var yr result.YearResult
-		f[year] = yr
+		f[year] = make(yearResult)
 	}
 	return f[year]
 }
 
 // MarshalJSON marshals the fullResult as a JSON object
 // It also appends a comment at the top
-func (f FullResult) MarshalJSON() ([]byte, error) {
-	type Alias FullResult
+func (f fullResult) MarshalJSON() ([]byte, error) {
+	type Alias fullResult
 	return json.Marshal(&struct {
 		Comment string `json:"_comment"`
 		Result  *Alias
@@ -53,17 +61,21 @@ func (f FullResult) MarshalJSON() ([]byte, error) {
 	})
 }
 
-// merge merges another fullResult into this one
-func (f FullResult) merge(other FullResult) {
-	for year, yr := range other {
-		f.getYear(year).Merge(yr)
+// Merge merges another fullResult into this one
+func (f fullResult) Merge(other FullResult) {
+	otherFullResult, ok := other.(*fullResult)
+	if !ok {
+		panic("not fullresult")
+	}
+	for year, yr := range *otherFullResult {
+		f.GetYear(year).Merge(yr)
 	}
 }
 
 // UnmarshalJSON unmarshals a JSON object into a fullResult
 // It ignores the comment at the top
-func (f *FullResult) UnmarshalJSON(data []byte) error {
-	type Alias FullResult
+func (f *fullResult) UnmarshalJSON(data []byte) error {
+	type Alias fullResult
 	aux := &struct {
 		Result Alias
 	}{}
@@ -71,19 +83,19 @@ func (f *FullResult) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
-	*f = FullResult(aux.Result)
+	*f = fullResult(aux.Result)
 	return nil
 }
 
-// updateResults updates the results from the content of the given file.
+// UpdateResults updates the results from the content of the given file.
 // The file is expected to be in the format produced by `go test -bench . -benchmem -run=^$ -count=3 ./... > benchmark.txt`
-func (f FullResult) updateResults(file string) {
+func (f fullResult) UpdateResults(file string) {
 	parsedResults := parse(file)
-	f.merge(parsedResults)
+	f.Merge(parsedResults)
 }
 
-// saveToFile saves the fullResult to the given file
-func (f FullResult) saveToFile(file string) {
+// SaveToFile saves the fullResult to the given file
+func (f fullResult) SaveToFile(file string) {
 	bytes, err := json.MarshalIndent(f, "", "  ")
 	common.QuitIfError(err, "Error marshalling results:")
 	err = os.WriteFile(file, bytes, 0644)
@@ -95,24 +107,24 @@ func parse(file string) FullResult {
 	data, err := os.ReadFile(file)
 	common.QuitIfError(err, "Error reading file:")
 	lines := strings.Split(string(data), "\n")
-	allResults := make(FullResult)
+	allResults := make(fullResult)
 	for i := 0; i < len(lines); i++ {
 		line := lines[i]
 		if strings.HasPrefix(line, "pkg: ") {
 			var currentYear, currentDay int
 			stringutils.Sscanf(line, "pkg: github.com/taskat/aoc/internal/years/%d/%d", &currentYear, &currentDay)
-			yearResult := allResults.getYear(currentYear)
+			yearResult := allResults.GetYear(currentYear)
 			dayResult := yearResult.GetDay(currentDay)
 			offset := parsePackageResult(lines[i+1:], dayResult)
 			i += offset
 		}
 	}
-	return allResults
+	return &allResults
 }
 
 // parsePackageResult parses the benchmark results for a single package
 // It returns the number of lines parsed
-func parsePackageResult(lines []string, current result.DayResult) int {
+func parsePackageResult(lines []string, current DayResult) int {
 	for i, line := range lines {
 		if strings.HasPrefix(line, "PASS") {
 			return i

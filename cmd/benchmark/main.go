@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"taskat/aoc/cmd/benchmark/result"
 	"text/template"
 	"time"
 
@@ -14,11 +15,11 @@ import (
 // templateValues represents the values used in the templates
 type templateValues struct {
 	Date    string
-	Results FullResult
+	Results result.FullResult
 }
 
 // newTemplateValues creates a new template values
-func newTemplateValues(results FullResult) templateValues {
+func newTemplateValues(results result.FullResult) templateValues {
 	return templateValues{
 		Date:    time.Now().Format("2006-01-02 15:04:05"),
 		Results: results,
@@ -52,11 +53,11 @@ func main() {
 	fmt.Println("Benchmarking")
 	root := os.Getenv("AOC_HOME")
 	existingFile := filepath.Join(root, "benchmark.json")
-	existing := FromFile(existingFile)
+	existing := result.FromFile(existingFile)
 	fmt.Println("Parsed existing results")
-	existing.updateResults("/tmp/aoc/benchmark-results.txt")
+	existing.UpdateResults("/tmp/aoc/benchmark-results.txt")
 	fmt.Println("Updated results with new benchmark values")
-	existing.saveToFile(existingFile)
+	existing.SaveToFile(existingFile)
 	fmt.Println("Saved updated results to benchmark.json")
 	values := newTemplateValues(existing)
 	templatePath := filepath.Join(root, "cmd/benchmark/templates/benchmark.md.tmpl")
