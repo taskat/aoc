@@ -59,6 +59,19 @@ func Filter[T comparable](s Set[T], f func(T) bool) Set[T] {
 	return filteredSet
 }
 
+// Intersect returns the two sets intersection
+func (s Set[T]) Intersect(other Set[T]) Set[T] {
+	intersection := Set[T]{}
+	for v1 := range s {
+		for v2 := range other {
+			if v1 == v2 {
+				intersection[v1] = struct{}{}
+			}
+		}
+	}
+	return intersection
+}
+
 // Length returns the number of elements in the set.
 func (s Set[T]) Length() int {
 	return len(s)
