@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func patchDate(year int, month time.Month, day int) {
-	gomonkey.ApplyFunc(time.Now, func() time.Time {
+func patchDate(year int, month time.Month, day int) *gomonkey.Patches {
+	return gomonkey.ApplyFunc(time.Now, func() time.Time {
 		return time.Date(year, month, day,
 			14, 06, 0, 0, time.UTC)
 	})
@@ -115,13 +115,15 @@ func TestTotalStars(t *testing.T) {
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
-			patchDate(tc.year, time.December, 30)
+			patches := patchDate(tc.year, time.December, 30)
+			defer func() { patches.Reset() }()
 			actualTotalStars := totalStars()
 			assert.Equal(t, tc.expectedTotalStars, actualTotalStars)
 		})
 	}
 	// test for panic
-	patchDate(10_000, time.December, 31)
+	patches := patchDate(10_000, time.December, 31)
+	defer func() { patches.Reset() }()
 	assert.Panics(t, func() { totalStars() })
 }
 
@@ -165,7 +167,8 @@ func TestYearlyMaxStars(t *testing.T) {
 	}
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
-			patchDate(tc.currentYear, tc.currentMonth, tc.currentDay)
+			patches := patchDate(tc.currentYear, tc.currentMonth, tc.currentDay)
+			defer func() { patches.Reset() }()
 			actualStars := yearlyMaxStars(tc.inputYear)
 			assert.Equal(t, tc.expectedStars, actualStars)
 		})

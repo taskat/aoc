@@ -50,12 +50,23 @@ func instantiateFile(src, dest string, values templateValues) {
 }
 
 func main() {
+	defer func() {
+		err := recover()
+		typedErr, ok := err.(error)
+		if ok {
+			fmt.Println(typedErr.Error())
+		} else {
+			fmt.Println(err)
+		}
+		os.Exit(1)
+	}()
 	fmt.Println("Benchmarking")
 	root := os.Getenv("AOC_HOME")
 	existingFile := filepath.Join(root, "benchmark.json")
 	existing := result.FromFile(existingFile)
 	fmt.Println("Parsed existing results")
-	existing.UpdateResults("/tmp/aoc/benchmark-results.txt")
+	benchmarkResult := result.ParseBenchmarkResult("/tmp/aoc/benchmark-results.txt")
+	existing.Merge(benchmarkResult)
 	fmt.Println("Updated results with new benchmark values")
 	existing.SaveToFile(existingFile)
 	fmt.Println("Saved updated results to benchmark.json")

@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/taskat/aoc/pkg/common"
 	"github.com/taskat/aoc/pkg/utils/stringutils"
 )
 
@@ -18,7 +17,6 @@ type FullResult interface {
 	Merge(other FullResult)
 	SaveToFile(file string)
 	json.Unmarshaler
-	UpdateResults(file string)
 }
 
 // FullResult represents the full benchmark results
@@ -33,11 +31,13 @@ func FromFile(file string) FullResult {
 			fr := make(fullResult)
 			return &fr
 		}
-		common.QuitIfError(err, "Error reading "+file+":")
+		panic(fmt.Errorf("error reading %s: %v ", file, err))
 	}
 	var existing FullResult
 	err = json.Unmarshal(bytes, &existing)
-	common.QuitIfError(err, "Error unmarshalling "+file+":")
+	if err != nil {
+		panic(err)
+	}
 	return existing
 }
 
@@ -82,6 +82,18 @@ func (f fullResult) Merge(other FullResult) {
 	}
 }
 
+// SaveToFile saves the fullResult to the given file
+func (f fullResult) SaveToFile(file string) {
+	bytes, err := json.MarshalIndent(f, "", "  ")
+	if err != nil {
+		panic(err)
+	}
+	err = os.WriteFile(file, bytes, 0644)
+	if err != nil {
+		panic(err)
+	}
+}
+
 // UnmarshalJSON unmarshals a JSON object into a fullResult
 // It ignores the comment at the top
 func (f *fullResult) UnmarshalJSON(data []byte) error {
@@ -99,25 +111,12 @@ func (f *fullResult) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// UpdateResults updates the results from the content of the given file.
-// The file is expected to be in the format produced by `go test -bench . -benchmem -run=^$ -count=3 ./... > benchmark.txt`
-func (f fullResult) UpdateResults(file string) {
-	parsedResults := parse(file)
-	f.Merge(parsedResults)
-}
-
-// SaveToFile saves the fullResult to the given file
-func (f fullResult) SaveToFile(file string) {
-	bytes, err := json.MarshalIndent(f, "", "  ")
-	common.QuitIfError(err, "Error marshalling results:")
-	err = os.WriteFile(file, bytes, 0644)
-	common.QuitIfError(err, "Error writing "+file+":")
-}
-
-// parse parses the benchmark results from the given file
-func parse(file string) FullResult {
+// ParseBenchmarkResult parses the benchmark results from the given file
+func ParseBenchmarkResult(file string) FullResult {
 	data, err := os.ReadFile(file)
-	common.QuitIfError(err, "Error reading file:")
+	if err != nil {
+		panic(err)
+	}
 	lines := strings.Split(string(data), "\n")
 	allResults := make(fullResult)
 	for i := 0; i < len(lines); i++ {
@@ -142,8 +141,7 @@ func parsePackageResult(lines []string, current DayResult) int {
 			return i
 		}
 		if strings.HasPrefix(line, "pkg: ") {
-			fmt.Println("Failed to parse package result, got new package line")
-			os.Exit(1)
+			panic("Failed to parse package result, got new package line")
 		}
 		if !strings.HasPrefix(line, "Benchmark") {
 			continue
