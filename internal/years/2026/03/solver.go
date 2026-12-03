@@ -59,5 +59,33 @@ func (s *Solver) SolvePart1(lines []string) string {
 
 // SolvePart2 solves part 2 of the puzzle
 func (s *Solver) SolvePart2(lines []string) string {
-	return ""
+	s.parse(lines)
+	squares := 0
+	for i, trees := range s.treesByRow {
+		for _, j := range trees {
+			for i2, trees2 := range s.treesByRow {
+				if i2 < i {
+					continue
+				}
+				for _, j2 := range trees2 {
+					if j2 <= j {
+						continue
+					}
+					if !slices.Contains(s.treesByRow[i2], j2) {
+						continue
+					}
+					diffX := j2 - j
+					diffY := i2 - i
+					i3 := i + diffX
+					j3 := j - diffY
+					i4 := i2 + diffX
+					j4 := j2 - diffY
+					if slices.Contains(s.treesByRow[i3], j3) && slices.Contains(s.treesByRow[i4], j4) {
+						squares++
+					}
+				}
+			}
+		}
+	}
+	return stringutils.Itoa(squares)
 }
