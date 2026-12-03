@@ -19,7 +19,6 @@ func init() {
 // Solver implements the puzzle solver for day 03
 type Solver struct {
 	treesByRow map[int][]int
-	treesByCol map[int][]int
 }
 
 // AddHyperParams adds hyper parameters to the solver
@@ -28,12 +27,10 @@ func (s *Solver) AddHyperParams(params ...string) {}
 // parse handle the common parsing logic for both parts
 func (s *Solver) parse(lines []string) {
 	s.treesByRow = make(map[int][]int)
-	s.treesByCol = make(map[int][]int)
 	for i, line := range lines {
 		for j, r := range line {
 			if r == tree {
 				s.treesByRow[i] = append(s.treesByRow[i], j)
-				s.treesByCol[j] = append(s.treesByCol[j], i)
 			}
 		}
 	}
@@ -44,11 +41,11 @@ func (s *Solver) SolvePart1(lines []string) string {
 	s.parse(lines)
 	squares := 0
 	for i, trees := range s.treesByRow {
-		for j, treeCol := range trees {
-			for j2 := j + 1; j2 < len(trees); j2++ {
-				treeCol2 := trees[j2]
-				nextRow := s.treesByRow[i+treeCol2-treeCol]
-				if slices.Contains(nextRow, treeCol) && slices.Contains(nextRow, treeCol2) {
+		for col, j := range trees {
+			for col2 := col + 1; col2 < len(trees); col2++ {
+				j2 := trees[col2]
+				nextRow := s.treesByRow[i+j2-j]
+				if slices.Contains(nextRow, j) && slices.Contains(nextRow, j2) {
 					squares++
 				}
 			}
@@ -74,12 +71,12 @@ func (s *Solver) SolvePart2(lines []string) string {
 					if !slices.Contains(s.treesByRow[i2], j2) {
 						continue
 					}
-					diffX := j2 - j
-					diffY := i2 - i
-					i3 := i + diffX
-					j3 := j - diffY
-					i4 := i2 + diffX
-					j4 := j2 - diffY
+					diffJ := j2 - j
+					diffI := i2 - i
+					i3 := i + diffJ
+					j3 := j - diffI
+					i4 := i2 + diffJ
+					j4 := j2 - diffI
 					if slices.Contains(s.treesByRow[i3], j3) && slices.Contains(s.treesByRow[i4], j4) {
 						squares++
 					}
