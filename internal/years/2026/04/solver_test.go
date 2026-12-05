@@ -18,7 +18,7 @@ func Test_Day_04_Part1(t *testing.T) {
 		hyperParams   []string
 	}{
 		{"Test 1", config.TestInput(1), "16", nil},
-		{"Real", config.RealInput{}, "", nil},
+		{"Real", config.RealInput{}, "8023", nil},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
