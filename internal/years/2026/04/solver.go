@@ -42,7 +42,9 @@ func (s *Solver) SolvePart1(lines []string) string {
 
 // SolvePart2 solves part 2 of the puzzle
 func (s *Solver) SolvePart2(lines []string) string {
-	return ""
+	barcode := barcode(slices.Sum(lines))
+	min := barcode.minInstruction()
+	return stringutils.Itoa(min)
 }
 
 type barcode string
