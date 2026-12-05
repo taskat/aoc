@@ -230,6 +230,29 @@ func TestReduce(t *testing.T) {
 	}
 }
 
+func TestSubtract(t *testing.T) {
+	type testCase[T comparable] struct {
+		testName    string
+		s           Set[T]
+		otherSet    Set[T]
+		expectedSet Set[T]
+	}
+	testCases := []testCase[int]{
+		{"both empty", New[int](), New[int](), New[int]()},
+		{"s empty", New[int](), Set[int]{1: struct{}{}}, New[int]()},
+		{"other empty", Set[int]{1: struct{}{}}, New[int](), Set[int]{1: struct{}{}}},
+		{"no subtract", Set[int]{1: struct{}{}}, Set[int]{2: struct{}{}}, Set[int]{1: struct{}{}}},
+		{"empty result", Set[int]{1: struct{}{}}, Set[int]{1: struct{}{}}, New[int]()},
+		{"non empty result", Set[int]{1: struct{}{}, 2: struct{}{}}, Set[int]{1: struct{}{}}, Set[int]{2: struct{}{}}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			actual := tc.s.Subtract(tc.otherSet)
+			assert.ElementsMatch(t, tc.expectedSet.ToSlice(), actual.ToSlice())
+		})
+	}
+}
+
 func TestToSlice(t *testing.T) {
 	type testCase[T comparable] struct {
 		testName   string
