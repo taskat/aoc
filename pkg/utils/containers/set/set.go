@@ -106,6 +106,18 @@ func Reduce[T comparable, U any](s Set[T], f func(U, T) U, initialValue U) U {
 	return result
 }
 
+// Subtract returns a new set, that is the original set minus the elements in the
+// other set
+func (s Set[T]) Subtract(other Set[T]) Set[T] {
+	result := New[T]()
+	for v := range s {
+		if !other.Contains(v) {
+			result.Add(v)
+		}
+	}
+	return result
+}
+
 // ToSlice converts the set to a slice.
 func (s Set[T]) ToSlice() []T {
 	result := make([]T, 0, len(s))
