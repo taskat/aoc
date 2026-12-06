@@ -3,6 +3,7 @@ package intutils
 import (
 	"math"
 
+	mymath "github.com/taskat/aoc/pkg/utils/math"
 	"github.com/taskat/aoc/pkg/utils/types"
 )
 
@@ -72,6 +73,12 @@ func Product[INT types.SignedInteger](a, b INT) INT {
 // as Quotient(a, b) = a / b as integer
 func Quotient[INT types.SignedInteger](a, b INT) INT {
 	return a / b
+}
+
+// Sqrt returns the square root of the number as integer
+func Sqrt[INT types.Integer](a INT) INT {
+	return INT(mymath.Round(math.Sqrt(float64(a))))
+
 }
 
 // Sum returns the sum of the two numbers

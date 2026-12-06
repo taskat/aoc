@@ -275,3 +275,23 @@ func TestSum(t *testing.T) {
 		})
 	}
 }
+
+func TestSqrt(t *testing.T) {
+	testCases := []struct {
+		testName       string
+		a              int
+		expectedResult int
+	}{
+		{"zero", 0, 0},
+		{"one", 1, 1},
+		{"four", 4, 2},
+		{"eighty-one", 81, 9},
+		{"non-square number", 30, 5},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			actual := Sqrt(tc.a)
+			assert.Equal(t, tc.expectedResult, actual)
+		})
+	}
+}
