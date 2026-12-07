@@ -9,4 +9,5 @@ import (
 	_ "github.com/taskat/aoc/internal/years/2026/04"
 	_ "github.com/taskat/aoc/internal/years/2026/05"
 	_ "github.com/taskat/aoc/internal/years/2026/06"
+	_ "github.com/taskat/aoc/internal/years/2026/07"
 )
