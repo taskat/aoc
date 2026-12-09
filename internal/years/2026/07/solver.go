@@ -3,6 +3,7 @@ package day07
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"strings"
 
 	"github.com/taskat/aoc/internal/years/2026/days"
@@ -20,69 +21,53 @@ func init() {
 
 // Solver implements the puzzle solver for day 07
 type Solver struct {
-	locations map[string]coordinate.Coordinate2D[int]
-	relatives []relative
-	betweens  []between
-	mapper    map[string]string
+	locations    map[string]coordinate.Coordinate2D[int]
+	relatives    []relative
+	betweens     []between
+	mapper       map[string]string
+	usedMappings []string
 }
 
 // AddHyperParams adds hyper parameters to the solver
 func (s *Solver) AddHyperParams(params ...string) {}
 
+var nextName = 1
+
 func (s *Solver) addSame(a, b string) {
 	if a == b {
 		return
 	}
-	aId, aOk := s.mapper[a]
-	bId, bOk := s.mapper[b]
 	renames := make(map[string]string)
-	if aOk && bOk && aId == bId {
-		return
-	}
-	if aOk && bOk {
-		for original, mapped := range s.mapper {
-			if mapped == bId {
-				renames[original] = aId
+	aFound := slices.Contains(s.usedMappings, a)
+	bFound := slices.Contains(s.usedMappings, b)
+	if aFound && bFound {
+		s.rename(map[string]string{a: b})
+		for oldName, newName := range s.mapper {
+			if newName == a {
+				s.mapper[oldName] = b
 			}
 		}
+		return
 	}
-	if !aOk && !bOk {
-		newName := stringutils.Itoa(len(s.mapper) + 1)
+	if aFound && !bFound {
+		renames[b] = a
+	}
+	if !aFound && bFound {
+		renames[a] = b
+	}
+	if !aFound && !bFound {
+		_, aOk := s.mapper[a]
+		_, bOk := s.mapper[b]
+		if aOk || bOk {
+			panic("not renamed location")
+		}
+		newName := stringutils.Itoa(nextName)
+		s.usedMappings = append(s.usedMappings, newName)
+		nextName++
 		renames[a] = newName
 		renames[b] = newName
 	}
-	if aOk && !bOk {
-		renames[b] = aId
-	}
-	if !aOk && bOk {
-		renames[a] = bId
-	}
-	for oldName, coord := range s.locations {
-		if newName, ok := renames[oldName]; ok {
-			s.locations[newName] = coord
-		}
-	}
-	for i, relative := range s.relatives {
-		if newName, ok := renames[relative.location]; ok {
-			relative.location = newName
-		}
-		if newName, ok := renames[relative.origin]; ok {
-			relative.origin = newName
-		}
-		s.relatives[i] = relative
-	}
-	for i, between := range s.betweens {
-		if newName, ok := renames[between.location]; ok {
-			between.location = newName
-		}
-		if newName, ok := renames[between.a]; ok {
-			between.a = newName
-		}
-		if newName, ok := renames[between.b]; ok {
-			between.b = newName
-		}
-		s.betweens[i] = between
-	}
+	s.rename(renames)
 	maps.Copy(s.mapper, renames)
 }
 
@@ -106,34 +91,90 @@ func (s *Solver) checkForSames() {
 	}
 }
 
+func (s *Solver) checkBetweenSamePoints(bet between) {
+	if bet.location == bet.a && bet.a == bet.b {
+		return
+	}
+	if bet.location == bet.a {
+		s.addSame(bet.location, bet.b)
+	}
+	if bet.location == bet.b {
+		s.addSame(bet.location, bet.a)
+	}
+	if bet.a == bet.b {
+		s.addSame(bet.a, bet.location)
+	}
+
+}
+
+func (s *Solver) checkBetweenTwoPointsMatch(bet, other between) {
+	if (bet.a == other.a && bet.b == other.b) ||
+		(bet.a == other.b && bet.b == other.a) {
+		s.addSame(bet.location, other.location)
+	}
+	if bet.location == other.location && bet.a == other.a {
+		s.addSame(bet.b, other.b)
+	}
+	if bet.location == other.location && bet.a == other.b {
+		s.addSame(bet.b, other.a)
+	}
+	if bet.location == other.location && bet.b == other.b {
+		s.addSame(bet.a, other.a)
+	}
+	if bet.location == other.location && bet.b == other.a {
+		s.addSame(bet.a, other.b)
+	}
+}
+
 func (s *Solver) checkBetweensForSame() {
 	for i, bet := range s.betweens {
+		s.checkBetweenSamePoints(bet)
 		for j := i + 1; j < len(s.betweens); j++ {
 			otherBet := s.betweens[j]
-			if (bet.a == otherBet.a && bet.b == otherBet.b) ||
-				(bet.a == otherBet.b && bet.b == otherBet.a) {
-				s.addSame(bet.location, otherBet.location)
-			}
+			s.checkBetweenTwoPointsMatch(bet, otherBet)
 		}
+	}
+}
+
+func (s *Solver) checkRelativeNullOffset(rel relative) {
+	if rel.offset.X == 0 && rel.offset.Y == 0 {
+		s.addSame(rel.location, rel.origin)
+	}
+}
+
+func (s *Solver) checkRelativeSamePointAndOffset(rel, other relative) {
+	// if rel.offset.Equal(other.offset) && rel.origin == other.origin {
+	// 	s.addSame(rel.location, other.location)
+	// }
+	// if rel.offset.Equal(other.offset) && rel.location == other.location {
+	// 	s.addSame(rel.origin, other.origin)
+	// }
+	// inverseOffset := coordinate.NewCoordinate2D(-rel.offset.X, -rel.offset.Y)
+	// if inverseOffset.Equal(other.offset) && rel.origin == other.location {
+	// 	s.addSame(rel.location, other.origin)
+	// }
+	// if inverseOffset.Equal(other.offset) && rel.location == other.origin {
+	// 	s.addSame(rel.origin, other.location)
+	// }
+	if rel.offset.Equal(other.offset) {
+		fmt.Println(rel, other)
+		s.addSame(rel.location, other.location)
+		s.addSame(rel.origin, other.origin)
+	}
+	inverseOffset := coordinate.NewCoordinate2D(-rel.offset.X, -rel.offset.Y)
+	if inverseOffset.Equal(other.offset) {
+		fmt.Println(rel, other)
+		s.addSame(rel.location, other.origin)
+		s.addSame(rel.origin, other.location)
 	}
 }
 
 func (s *Solver) checkRelativesForSame() {
 	for i, rel := range s.relatives {
-		if rel.offset.X == 0 && rel.offset.Y == 0 {
-			s.addSame(rel.location, rel.origin)
-		}
+		s.checkRelativeNullOffset(rel)
 		for j := i + 1; j < len(s.relatives); j++ {
 			otherRel := s.relatives[j]
-			if rel.offset.Equal(otherRel.offset) {
-				s.addSame(rel.location, otherRel.location)
-				s.addSame(rel.origin, otherRel.origin)
-			}
-			inverseOffset := coordinate.NewCoordinate2D(-rel.offset.X, -rel.offset.Y)
-			if inverseOffset.Equal(otherRel.offset) {
-				s.addSame(rel.location, otherRel.origin)
-				s.addSame(rel.origin, otherRel.location)
-			}
+			s.checkRelativeSamePointAndOffset(rel, otherRel)
 		}
 	}
 }
@@ -163,7 +204,7 @@ func (s *Solver) parse(lines []string) {
 		s.parseBetween(between)
 	}
 	s.checkForSames()
-	fmt.Println("Sames: ", len(s.mapper))
+	fmt.Println("Sames: ", len(s.mapper), s.mapper)
 	s.calculateLocations()
 	fmt.Println("Locations after calculation: ", len(s.locations))
 }
@@ -200,12 +241,41 @@ func (s *Solver) parseBetween(line string) {
 	s.betweens = append(s.betweens, between)
 }
 
+func (s *Solver) rename(renames map[string]string) {
+	for oldName, coord := range s.locations {
+		if newName, ok := renames[oldName]; ok {
+			s.locations[newName] = coord
+		}
+	}
+	for i, relative := range s.relatives {
+		if newName, ok := renames[relative.location]; ok {
+			relative.location = newName
+		}
+		if newName, ok := renames[relative.origin]; ok {
+			relative.origin = newName
+		}
+		s.relatives[i] = relative
+	}
+	for i, between := range s.betweens {
+		if newName, ok := renames[between.location]; ok {
+			between.location = newName
+		}
+		if newName, ok := renames[between.a]; ok {
+			between.a = newName
+		}
+		if newName, ok := renames[between.b]; ok {
+			between.b = newName
+		}
+		s.betweens[i] = between
+	}
+}
+
 // SolvePart1 solves part 1 of the puzzle
 func (s *Solver) SolvePart1(lines []string) string {
 	s.parse(lines)
 	location, ok := s.getCoord("SHOVEL")
 	if !ok {
-		panic("SHOVEL not found")
+		return "SHOVEL not found"
 	}
 	return fmt.Sprintf("%d,%d", location.X, location.Y)
 }
@@ -215,7 +285,7 @@ func (s *Solver) SolvePart2(lines []string) string {
 	s.parse(lines)
 	location, ok := s.getCoord("X")
 	if !ok {
-		panic("X not found")
+		return "X not found"
 	}
 	return fmt.Sprintf("%d,%d", location.X, location.Y)
 }

@@ -18,12 +18,7 @@ func Test_Day_07_Part1(t *testing.T) {
 		hyperParams   []string
 	}{
 		{"Test 1", config.TestInput(1), "10185,13797", nil},
-		{"Test 2", config.TestInput(2), "1,2", nil},
-		{"Test 3", config.TestInput(3), "1,2", nil},
-		{"Test 4", config.TestInput(4), "1,2", nil},
-		{"Test 5", config.TestInput(5), "1,2", nil},
-		{"Test 6", config.TestInput(6), "2,4", nil},
-		{"Test 7", config.TestInput(7), "2,3", nil},
+		{"Test 11", config.TestInput(11), "19811,18879", nil},
 		{"Real", config.RealInput{}, "17517,15487", nil},
 	}
 	for _, tc := range testCases {
@@ -56,7 +51,16 @@ func Test_Day_07_Part2(t *testing.T) {
 		expectedValue string
 		hyperParams   []string
 	}{
-		{"Real", config.RealInput{}, "", nil},
+		{"Test 2", config.TestInput(2), "1,2", nil},
+		{"Test 3", config.TestInput(3), "1,2", nil},
+		{"Test 4", config.TestInput(4), "1,2", nil},
+		{"Test 5", config.TestInput(5), "1,2", nil},
+		{"Test 6", config.TestInput(6), "2,4", nil},
+		{"Test 7", config.TestInput(7), "2,3", nil},
+		{"Test 8", config.TestInput(8), "1,2", nil},
+		{"Test 9", config.TestInput(9), "X not found", nil},
+		{"Test 11", config.TestInput(11), "16335,17193", nil},
+		{"Real", config.RealInput{}, "15699,13150", nil},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
