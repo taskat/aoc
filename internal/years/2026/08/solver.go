@@ -32,18 +32,20 @@ func (s *Solver) parse(lines []string) {
 	start := stringutils.Atoi(parts[1])
 	parts = strings.Split(lines[2], sep)
 	length := stringutils.Atoi(parts[1])
-	s.p = password{seed: seed, start: start, length: length}
+	s.p = password{seed: seed, start: start - 1, length: length}
 }
 
 // SolvePart1 solves part 1 of the puzzle
 func (s *Solver) SolvePart1(lines []string) string {
 	s.parse(lines)
-	return s.p.generate()
+	return s.p.findBackward(0)
 }
 
 // SolvePart2 solves part 2 of the puzzle
 func (s *Solver) SolvePart2(lines []string) string {
-	return ""
+	s.parse(lines)
+	offset := 100_000_000_000_000
+	return s.p.findBackward(offset)
 }
 
 type password struct {
@@ -52,12 +54,30 @@ type password struct {
 	length int
 }
 
-func (p password) generate() string {
-	goalLength := p.start + p.length
-	current := p.seed
-	for i := 0; len(current) < goalLength; i++ {
-		sub := current[i : 2*i+1]
-		current += stringutils.Reverse(sub)
+func (p password) findBackward(offset int) string {
+	password := make([]rune, p.length)
+	for i := range p.length {
+		idx := offset + p.start + i
+		password[i] = p.findNthChar(idx)
 	}
-	return current[p.start-1 : p.start+p.length-1]
+	return string(password)
+}
+
+func (p password) findNthChar(n int) rune {
+	steps, fullLength := p.getFirstStepForIndex(n)
+	if steps == 0 {
+		return rune(p.seed[n])
+	}
+	diff := fullLength - n - 1
+	return p.findNthChar(steps + diff - 1)
+}
+
+func (p password) getFirstStepForIndex(index int) (int, int) {
+	current := len(p.seed)
+	var steps = 0
+	for current <= index {
+		steps++
+		current += steps
+	}
+	return steps, current
 }
