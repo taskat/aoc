@@ -31,7 +31,7 @@ func (t *times) Append(elements ...int) {
 
 // Average returns the Average time in nanoseconds
 // If there are no times, it returns 0
-func (t times) Average() int {
+func (t *times) Average() int {
 	if len(t.t) == 0 {
 		return 0
 	}
@@ -40,12 +40,12 @@ func (t times) Average() int {
 }
 
 // MarshalJSON marshals the average time as a JSON number
-func (t times) MarshalJSON() ([]byte, error) {
+func (t *times) MarshalJSON() ([]byte, error) {
 	return fmt.Appendf(nil, "%d", t.Average()), nil
 }
 
 // String returns a string representation of the times
-func (t times) String() string {
+func (t *times) String() string {
 	if len(t.t) == 0 {
 		return "-"
 	}

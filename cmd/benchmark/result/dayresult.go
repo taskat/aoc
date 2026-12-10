@@ -1,6 +1,9 @@
 package result
 
-import "maps"
+import (
+	"encoding/json"
+	"maps"
+)
 
 type DayResult interface {
 	AddBenchmarkResult(part, t int)
@@ -47,4 +50,20 @@ func (d dayResult) Merge(other DayResult) {
 		panic("not dayResult")
 	}
 	maps.Copy(d, otherDayResult)
+}
+
+// UnmarshalJSON is a custom unmarshaler for dayResult
+func (d *dayResult) UnmarshalJSON(data []byte) error {
+	aux := struct {
+		Result map[int]times
+	}{}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	res := make(dayResult, len(aux.Result))
+	for part, time := range aux.Result {
+		res[part] = &time
+	}
+	*d = res
+	return nil
 }

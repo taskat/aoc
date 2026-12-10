@@ -1,5 +1,7 @@
 package result
 
+import "encoding/json"
+
 type YearResult interface {
 	GetDay(day int) DayResult
 	GetStars() int
@@ -36,4 +38,20 @@ func (y yearResult) Merge(other YearResult) {
 	for day, dr := range otherYearResult {
 		y.GetDay(day).Merge(dr)
 	}
+}
+
+// UnmarshalJSON is a custom unmarshaler for yearResult
+func (y *yearResult) UnmarshalJSON(data []byte) error {
+	aux := struct {
+		Result map[int]dayResult
+	}{}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+	res := make(yearResult, len(aux.Result))
+	for day, d := range aux.Result {
+		res[day] = d
+	}
+	*y = res
+	return nil
 }
