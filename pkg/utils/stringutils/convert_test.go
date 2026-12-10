@@ -47,6 +47,24 @@ func TestItoa(t *testing.T) {
 	}
 }
 
+func TestReverse(t *testing.T) {
+	testCases := []struct {
+		testName string
+		input    string
+		expected string
+	}{
+		{"empty string", "", ""},
+		{"palindrome", "racecar", "racecar"},
+		{"random string", "123abc", "cba321"},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			actual := Reverse(tc.input)
+			assert.Equal(t, tc.expected, actual)
+		})
+	}
+}
+
 func TestRuneToInt(t *testing.T) {
 	testCases := []struct {
 		testName      string

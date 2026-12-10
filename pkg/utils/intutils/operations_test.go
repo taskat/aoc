@@ -73,6 +73,78 @@ func TestDiff(t *testing.T) {
 	}
 }
 
+func TestGt(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.False},
+		{"a > b", 2, 1, assert.True},
+		{"a < b", 1, 2, assert.False},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Gt(tc.a, tc.b))
+		})
+	}
+}
+
+func TestGte(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.True},
+		{"a > b", 2, 1, assert.True},
+		{"a < b", 1, 2, assert.False},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Gte(tc.a, tc.b))
+		})
+	}
+}
+
+func TestLt(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.False},
+		{"a > b", 2, 1, assert.False},
+		{"a < b", 1, 2, assert.True},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Lt(tc.a, tc.b))
+		})
+	}
+}
+
+func TestLte(t *testing.T) {
+	testCases := []struct {
+		testName     string
+		a            int
+		b            int
+		assertResult func(assert.TestingT, bool, ...any) bool
+	}{
+		{"a = b", 1, 1, assert.True},
+		{"a > b", 2, 1, assert.False},
+		{"a < b", 1, 2, assert.True},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			tc.assertResult(t, Lte(tc.a, tc.b))
+		})
+	}
+}
+
 func TestLength(t *testing.T) {
 	testCases := []struct {
 		testName      string
@@ -200,6 +272,26 @@ func TestSum(t *testing.T) {
 		t.Run(tc.testName, func(t *testing.T) {
 			result := Sum(tc.a, tc.b)
 			assert.Equal(t, tc.expectedValue, result)
+		})
+	}
+}
+
+func TestSqrt(t *testing.T) {
+	testCases := []struct {
+		testName       string
+		a              int
+		expectedResult int
+	}{
+		{"zero", 0, 0},
+		{"one", 1, 1},
+		{"four", 4, 2},
+		{"eighty-one", 81, 9},
+		{"non-square number", 30, 5},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			actual := Sqrt(tc.a)
+			assert.Equal(t, tc.expectedResult, actual)
 		})
 	}
 }

@@ -59,6 +59,19 @@ func Filter[T comparable](s Set[T], f func(T) bool) Set[T] {
 	return filteredSet
 }
 
+// Intersect returns the two sets intersection
+func (s Set[T]) Intersect(other Set[T]) Set[T] {
+	intersection := Set[T]{}
+	for v1 := range s {
+		for v2 := range other {
+			if v1 == v2 {
+				intersection[v1] = struct{}{}
+			}
+		}
+	}
+	return intersection
+}
+
 // Length returns the number of elements in the set.
 func (s Set[T]) Length() int {
 	return len(s)
@@ -89,6 +102,18 @@ func Reduce[T comparable, U any](s Set[T], f func(U, T) U, initialValue U) U {
 	result := initialValue
 	for value := range s {
 		result = f(result, value)
+	}
+	return result
+}
+
+// Subtract returns a new set, that is the original set minus the elements in the
+// other set
+func (s Set[T]) Subtract(other Set[T]) Set[T] {
+	result := New[T]()
+	for v := range s {
+		if !other.Contains(v) {
+			result.Add(v)
+		}
 	}
 	return result
 }

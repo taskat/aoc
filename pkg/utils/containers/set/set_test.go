@@ -130,6 +130,28 @@ func TestFilter(t *testing.T) {
 	}
 }
 
+func TestIntersection(t *testing.T) {
+	type testcase[T comparable] struct {
+		testName             string
+		set                  Set[T]
+		otherSet             Set[T]
+		expectedIntersection Set[T]
+	}
+	testCases := []testcase[int]{
+		{"empty sets", Set[int]{}, Set[int]{}, Set[int]{}},
+		{"set is empty", Set[int]{}, Set[int]{1: struct{}{}}, Set[int]{}},
+		{"other is empty", Set[int]{1: struct{}{}}, Set[int]{}, Set[int]{}},
+		{"no intersection", Set[int]{1: struct{}{}}, Set[int]{2: struct{}{}}, Set[int]{}},
+		{"has intersection", Set[int]{1: struct{}{}, 2: struct{}{}}, Set[int]{2: struct{}{}, 3: struct{}{}}, Set[int]{2: struct{}{}}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			actualIntersection := tc.set.Intersect(tc.otherSet)
+			assert.ElementsMatch(t, tc.expectedIntersection.ToSlice(), actualIntersection.ToSlice())
+		})
+	}
+}
+
 func TestLength(t *testing.T) {
 	type testCase[T comparable] struct {
 		testName    string
@@ -204,6 +226,29 @@ func TestReduce(t *testing.T) {
 		t.Run(tc.testName, func(t *testing.T) {
 			value := Reduce(tc.s, tc.f, tc.initialValue)
 			assert.Equal(t, tc.expectedValue, value)
+		})
+	}
+}
+
+func TestSubtract(t *testing.T) {
+	type testCase[T comparable] struct {
+		testName    string
+		s           Set[T]
+		otherSet    Set[T]
+		expectedSet Set[T]
+	}
+	testCases := []testCase[int]{
+		{"both empty", New[int](), New[int](), New[int]()},
+		{"s empty", New[int](), Set[int]{1: struct{}{}}, New[int]()},
+		{"other empty", Set[int]{1: struct{}{}}, New[int](), Set[int]{1: struct{}{}}},
+		{"no subtract", Set[int]{1: struct{}{}}, Set[int]{2: struct{}{}}, Set[int]{1: struct{}{}}},
+		{"empty result", Set[int]{1: struct{}{}}, Set[int]{1: struct{}{}}, New[int]()},
+		{"non empty result", Set[int]{1: struct{}{}, 2: struct{}{}}, Set[int]{1: struct{}{}}, Set[int]{2: struct{}{}}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			actual := tc.s.Subtract(tc.otherSet)
+			assert.ElementsMatch(t, tc.expectedSet.ToSlice(), actual.ToSlice())
 		})
 	}
 }
