@@ -33,18 +33,18 @@ func FromFile(file string) FullResult {
 		}
 		panic(fmt.Errorf("error reading %s: %v ", file, err))
 	}
-	var existing FullResult
+	var existing fullResult
 	err = json.Unmarshal(bytes, &existing)
 	if err != nil {
 		panic(err)
 	}
-	return existing
+	return &existing
 }
 
 // GetStars returns the sum of the stars from the years
-func (f fullResult) GetStars() int {
+func (f *fullResult) GetStars() int {
 	total := 0
-	for _, year := range f {
+	for _, year := range *f {
 		total += year.GetStars()
 	}
 	return total
@@ -60,19 +60,19 @@ func (f fullResult) GetYear(year int) YearResult {
 
 // MarshalJSON marshals the fullResult as a JSON object
 // It also appends a comment at the top
-func (f fullResult) MarshalJSON() ([]byte, error) {
+func (f *fullResult) MarshalJSON() ([]byte, error) {
 	type Alias fullResult
 	return json.Marshal(&struct {
 		Comment string `json:"_comment"`
 		Result  *Alias
 	}{
 		Comment: "This file is generated. Do not edit manually.",
-		Result:  (*Alias)(&f),
+		Result:  (*Alias)(f),
 	})
 }
 
 // Merge merges another fullResult into this one
-func (f fullResult) Merge(other FullResult) {
+func (f *fullResult) Merge(other FullResult) {
 	otherFullResult, ok := other.(*fullResult)
 	if !ok {
 		panic("not fullresult")
@@ -83,7 +83,7 @@ func (f fullResult) Merge(other FullResult) {
 }
 
 // SaveToFile saves the fullResult to the given file
-func (f fullResult) SaveToFile(file string) {
+func (f *fullResult) SaveToFile(file string) {
 	bytes, err := json.MarshalIndent(f, "", "  ")
 	if err != nil {
 		panic(err)
