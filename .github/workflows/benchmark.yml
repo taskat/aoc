@@ -177,6 +177,7 @@ jobs:
 
   Deploy:
     needs: Generate-and-publish
+    if: ${{ !cancelled() && needs.Generate-and-publish.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
