@@ -26,7 +26,8 @@ func TestMainIntegration(t *testing.T) {
 	copyFile(t, filepath.Join(dataRoot, previousResults), filepath.Join(resultPrefix, previousResults))
 	copyFile(t, filepath.Join(templatesFolder, benchmarkTemplate), filepath.Join(resultPrefix, "..", templatesFolder, benchmarkTemplate))
 	t.Setenv("AOC_HOME", aocHome)
-	gomonkey.ApplyFunc(time.Now, func() time.Time { return time.Date(2026, time.December, 11, 18, 12, 13, 0, time.UTC) })
+	patches := gomonkey.ApplyFunc(time.Now, func() time.Time { return time.Date(2026, time.December, 11, 18, 12, 13, 0, time.UTC) })
+	defer func() { patches.Reset() }()
 
 	main()
 

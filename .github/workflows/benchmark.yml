@@ -41,7 +41,7 @@ jobs:
           path: ./cmd/benchmark/benchmark
           retention-days: 1
 
-  Test-and-benchmark:
+  Benchmark:
     runs-on: ubuntu-latest
     if: ${{ !inputs.regenerate_only }}
     outputs:
@@ -53,9 +53,6 @@ jobs:
         uses: ./.github/actions/common-setup
         with:
           git_crypt_key: ${{ secrets.GIT_CRYPT_KEY }}
-
-      - name: Test
-        run: go test -v ./...
 
       - name: Get changed files
         id: changed-files
@@ -83,14 +80,14 @@ jobs:
         env:
           PACKAGES_TO_TEST: ${{ steps.list_changed_files.outputs.packages_to_test }}
         run: |
-          mkdir -p /tmp/aoc
+          mkdir -p cmd/benchmark/results
           if [ -z "$PACKAGES_TO_TEST" ]; then
             echo "No packages to benchmark"
             echo "benchmarked=false" >> $GITHUB_OUTPUT
             exit 0
           fi
           echo "Running benchmarks for packages: $PACKAGES_TO_TEST"
-          go test -bench . -v -skip Test -count 3 -cpu 1 $PACKAGES_TO_TEST > /tmp/aoc/benchmark-results.txt
+          go test -bench . -v -skip Test -count 3 -cpu 1 $PACKAGES_TO_TEST > cmd/benchmark/results/newresults.txt
           echo "benchmarked=true" >> $GITHUB_OUTPUT
 
       - name: Upload benchmark results
@@ -98,11 +95,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-results
-          path: /tmp/aoc/benchmark-results.txt
+          path: cmd/benchmark/results/newresults.txt
           retention-days: 1
 
   Generate-and-publish:
-    needs: [Build-generator, Test-and-benchmark]
+    needs: [Build-generator, Benchmark]
     if: >-
       ${{ !cancelled()
       && needs.Build-generator.result == 'success'
@@ -133,7 +130,7 @@ jobs:
         uses: actions/download-artifact@v5
         with:
           name: benchmark-results
-          path: /tmp/aoc
+          path: cmd/benchmark/results
 
       - name: Carry over previous site
         env:
@@ -152,13 +149,13 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
+          mkdir -p cmd/benchmark/results
           for dir in "site/branches/$BRANCH" "site/branches/$DEFAULT_BRANCH"; do
             if [ -f "$dir/benchmark.json" ]; then
-              cp "$dir/benchmark.json" benchmark.json
+              cp "$dir/benchmark.json" cmd/benchmark/results/previous.json
               echo "Seeded from $dir"
               if [ "${{ inputs.regenerate_only }}" = "true" ]; then
-                mkdir -p /tmp/aoc
-                cp "$dir/benchmark-results.txt" /tmp/aoc/benchmark-results.txt
+                cp "$dir/benchmark-results.txt" cmd/benchmark/results/newresults.txt
               fi
               break
             fi
@@ -171,10 +168,12 @@ jobs:
 
       - name: Add to site
         run: |
-          d=site/branches/$BRANCH
-          mkdir -p $d
-          cp benchmark.md benchmark.json /tmp/aoc/benchmark-results.txt $d/
-          cp .github/pages/index.html $d/index.html
+          DIR=site/branches/$BRANCH
+          mkdir -p $DIR
+          cp cmd/benchmark/results/benchmark.md $DIR/benchmark.md
+          cp cmd/benchmark/results/previous.json $DIR/benchmark.json
+          cp cmd/benchmark/results/newresults.txt $DIR/benchmark-results.txt
+          cp .github/pages/index.html $DIR/index.html
           touch site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
