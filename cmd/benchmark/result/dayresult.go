@@ -20,9 +20,12 @@ type dayResult map[int]Times
 // It appends the time to the list of times for that part
 // If the part doesn't exist, it creates it
 func (d dayResult) AddBenchmarkResult(part int, t int) {
-	times := d[part]
-	times.Append(t)
-	d[part] = times
+	timesObj := d[part]
+	if timesObj == nil {
+		timesObj = newTimes()
+	}
+	timesObj.Append(t)
+	d[part] = timesObj
 }
 
 // GetPart returns the part of the dayResult if exist, and a boolean to show if it exists
@@ -54,15 +57,13 @@ func (d dayResult) Merge(other DayResult) {
 
 // UnmarshalJSON is a custom unmarshaler for dayResult
 func (d *dayResult) UnmarshalJSON(data []byte) error {
-	aux := struct {
-		Result map[int]times
-	}{}
-	if err := json.Unmarshal(data, &aux); err != nil {
+	m := make(map[int]times, 0)
+	if err := json.Unmarshal(data, &m); err != nil {
 		return err
 	}
-	res := make(dayResult, len(aux.Result))
-	for part, time := range aux.Result {
-		res[part] = &time
+	res := make(dayResult, len(m))
+	for part, t := range m {
+		res[part] = &t
 	}
 	*d = res
 	return nil

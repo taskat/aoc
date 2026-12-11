@@ -35,7 +35,7 @@ func TestFromFile(t *testing.T) {
 	defer func() { patches.Reset() }()
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
-			readFilePatch := func(s string) ([]byte, error) { return nil, tc.readFilePatchError }
+			readFilePatch := func(s string) ([]byte, error) { return []byte(`{"Result":{"1":{}}}`), tc.readFilePatchError }
 			patches.ApplyFunc(os.ReadFile, readFilePatch)
 			actualFullResult := FromFile("")
 			assert.Equal(t, tc.expectedFullResult, actualFullResult)

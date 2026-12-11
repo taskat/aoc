@@ -16,15 +16,6 @@ func patchDate(year int, month time.Month, day int) *gomonkey.Patches {
 	})
 }
 
-type yearResultMock struct {
-	stars int
-	result.YearResult
-}
-
-func (y yearResultMock) GetStars() int {
-	return y.stars
-}
-
 type dayResultMock struct {
 	stars int
 	part  result.Times
