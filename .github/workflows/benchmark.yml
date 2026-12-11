@@ -103,19 +103,13 @@ jobs:
     if: >-
       ${{ !cancelled()
       && needs.Build-generator.result == 'success'
-      && (inputs.regenerate_only || needs.Test-and-benchmark.outputs.benchmarked == 'true') }}
+      && (inputs.regenerate_only || needs.Benchmark.outputs.benchmarked == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
-      pages: write
-      id-token: write
     concurrency:
       group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -181,5 +175,18 @@ jobs:
           path: site
           retention-days: 90
 
+  Deploy:
+    needs: Generate-and-publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
