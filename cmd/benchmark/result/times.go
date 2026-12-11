@@ -21,6 +21,11 @@ type times struct {
 	t []int
 }
 
+// newTimes create a new times object
+func newTimes() *times {
+	return &times{t: make([]int, 0)}
+}
+
 // Append appends the new element(s) to the slice
 func (t *times) Append(elements ...int) {
 	if t.t == nil {

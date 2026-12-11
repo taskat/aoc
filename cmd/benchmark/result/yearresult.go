@@ -42,14 +42,12 @@ func (y yearResult) Merge(other YearResult) {
 
 // UnmarshalJSON is a custom unmarshaler for yearResult
 func (y *yearResult) UnmarshalJSON(data []byte) error {
-	aux := struct {
-		Result map[int]dayResult
-	}{}
-	if err := json.Unmarshal(data, &aux); err != nil {
+	m := make(map[int]dayResult, 0)
+	if err := json.Unmarshal(data, &m); err != nil {
 		return err
 	}
-	res := make(yearResult, len(aux.Result))
-	for day, d := range aux.Result {
+	res := make(yearResult, len(m))
+	for day, d := range m {
 		res[day] = d
 	}
 	*y = res

@@ -50,28 +50,20 @@ func instantiateFile(src, dest string, values templateValues) {
 }
 
 func main() {
-	defer func() {
-		err := recover()
-		typedErr, ok := err.(error)
-		if ok {
-			fmt.Println(typedErr.Error())
-		} else {
-			fmt.Println(err)
-		}
-		os.Exit(1)
-	}()
 	fmt.Println("Benchmarking")
-	root := os.Getenv("AOC_HOME")
-	existingFile := filepath.Join(root, "benchmark.json")
-	existing := result.FromFile(existingFile)
+	root := filepath.Join(os.Getenv("AOC_HOME"), "cmd", "benchmark", "results")
+	existingPath := filepath.Join(root, "previous.json")
+	existing := result.FromFile(existingPath)
 	fmt.Println("Parsed existing results")
-	benchmarkResult := result.ParseBenchmarkResult("/tmp/aoc/benchmark-results.txt")
+	fmt.Println(existing)
+	newResultPath := filepath.Join(root, "newresults.txt")
+	benchmarkResult := result.ParseBenchmarkResult(newResultPath)
 	existing.Merge(benchmarkResult)
 	fmt.Println("Updated results with new benchmark values")
-	existing.SaveToFile(existingFile)
+	existing.SaveToFile(existingPath)
 	fmt.Println("Saved updated results to benchmark.json")
 	values := newTemplateValues(existing)
-	templatePath := filepath.Join(root, "cmd/benchmark/templates/benchmark.md.tmpl")
+	templatePath := filepath.Join(root, "..", "templates", "benchmark.md.tmpl")
 	destinationPath := filepath.Join(root, "benchmark.md")
 	instantiateFile(templatePath, destinationPath, values)
 	fmt.Println("Done")
