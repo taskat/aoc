@@ -1,0 +1,14 @@
+goos: linux
+goarch: amd64
+pkg: github.com/taskat/aoc/internal/years/2026/01
+cpu: AMD Ryzen 5 9600X 6-Core Processor             
+Benchmark_Day_01_Part1
+Benchmark_Day_01_Part1 	   20620	     56794 ns/op
+Benchmark_Day_01_Part1 	   21493	     55741 ns/op
+Benchmark_Day_01_Part1 	   21603	     55564 ns/op
+Benchmark_Day_01_Part2
+Benchmark_Day_01_Part2 	   21373	     55916 ns/op
+Benchmark_Day_01_Part2 	   21576	     55550 ns/op
+Benchmark_Day_01_Part2 	   21508	     55989 ns/op
+PASS
+ok  	github.com/taskat/aoc/internal/years/2026/01	7.171s

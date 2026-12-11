@@ -37,4 +37,4 @@ go.work.sum
 benchmark.json
 
 # Ignore generated files
-cmd/benchmark/generated/**
+cmd/benchmark/results**
