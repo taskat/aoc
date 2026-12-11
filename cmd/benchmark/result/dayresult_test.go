@@ -18,16 +18,33 @@ func (t *timesMock) Append(values ...int) {
 func (timesMock) String() string { return "" }
 
 func TestAddBenchmarkResult(t *testing.T) {
-	dr := dayResult{
-		1: &timesMock{},
-		2: &timesMock{},
+	testcases := []struct {
+		name              string
+		dayResult         dayResult
+		part              int
+		time              int
+		expectedDayResult dayResult
+	}{
+		{"empty dayresult", make(dayResult, 0), 1, 2, dayResult{1: &times{[]int{2}}}},
+		{"already has values",
+			dayResult{
+				1: &timesMock{},
+				2: &timesMock{},
+			},
+			1,
+			2,
+			dayResult{
+				1: &timesMock{valuesAppended: []int{2}},
+				2: &timesMock{},
+			},
+		},
 	}
-	dr.AddBenchmarkResult(1, 2)
-	expectedDayResult := dayResult{
-		1: &timesMock{valuesAppended: []int{2}},
-		2: &timesMock{},
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.dayResult.AddBenchmarkResult(tc.part, tc.time)
+			assert.Equal(t, tc.expectedDayResult, tc.dayResult)
+		})
 	}
-	assert.Equal(t, expectedDayResult, dr)
 }
 
 func TestGetPart(t *testing.T) {
@@ -90,4 +107,25 @@ func TestDayResultMerge(t *testing.T) {
 	d1 := dayResult{}
 	d2 := &dayResultMock{}
 	assert.Panics(t, func() { d1.Merge(d2) })
+}
+
+func TestDayResultUnmarshalJSON(t *testing.T) {
+	testcases := []struct {
+		name              string
+		data              string
+		assertError       func(assert.TestingT, any, ...any) bool
+		expectedDayResult dayResult
+	}{
+		{"unmarshal fails", "appletree", assert.NotNil, dayResult{}},
+		{"empty dayResult", "{}", assert.Nil, dayResult{}},
+		{"non-empty dayResult", `{"1": 2}`, assert.Nil, dayResult{1: &times{[]int{2}}}},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			d := dayResult{}
+			actualErr := d.UnmarshalJSON([]byte(tc.data))
+			tc.assertError(t, actualErr)
+			assert.Equal(t, tc.expectedDayResult, d)
+		})
+	}
 }

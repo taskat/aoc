@@ -104,3 +104,24 @@ func TestYearResultMerge(t *testing.T) {
 	yr3 := &yearResultMock{}
 	assert.Panics(t, func() { yr1.Merge(yr3) })
 }
+
+func TestYearResultUnmarshalJSON(t *testing.T) {
+	testcases := []struct {
+		name               string
+		data               string
+		assertError        func(assert.TestingT, any, ...any) bool
+		expectedYearResult yearResult
+	}{
+		{"unmarshal fails", "appletree", assert.NotNil, yearResult{}},
+		{"empty dayResult", "{}", assert.Nil, yearResult{}},
+		{"non-empty dayResult", `{"1": {}}`, assert.Nil, yearResult{1: dayResult{}}},
+	}
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			y := yearResult{}
+			actualErr := y.UnmarshalJSON([]byte(tc.data))
+			tc.assertError(t, actualErr)
+			assert.Equal(t, tc.expectedYearResult, y)
+		})
+	}
+}
