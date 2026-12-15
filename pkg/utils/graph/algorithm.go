@@ -31,6 +31,62 @@ func (g Graph[ID]) allPaths(node Node[ID], goal func(ID) bool, visited set.Set[I
 	return paths
 }
 
+// AStar finds the shortest path from the start node to the end node using h as a heuristic function
+func (g Graph[ID]) AStar(start Node[ID], goal func(ID) bool, h func(ID) int) Path[ID] {
+	if goal(start.Id()) {
+		return NewPath([]ID{start.Id()}, 0)
+	}
+	distances := make(map[ID]int)
+	for id := range start.GetNeighbors() {
+		distances[id] = math.MaxInt
+	}
+	distances[start.Id()] = 0
+	previous := make(map[ID]ID)
+	neighbors := make(map[ID]int)
+	for id, distance := range start.GetNeighbors() {
+		if id == start.Id() {
+			continue
+		}
+		neighbors[id] = distance + h(id)
+		previous[id] = start.Id()
+	}
+	visited := set.New[ID]()
+	visited.Add(start.Id())
+	for len(neighbors) > 0 {
+		var minNodeId ID
+		minDistance := math.MaxInt
+		for id, distance := range neighbors {
+			newDistance := distances[previous[id]] + distance
+			if newDistance < minDistance {
+				minNodeId = id
+				minDistance = newDistance
+			}
+		}
+		if goal(minNodeId) {
+			nodes := []ID{minNodeId}
+			for previousNode := previous[minNodeId]; previousNode != start.Id(); previousNode = previous[previousNode] {
+				nodes = append([]ID{previousNode}, nodes...)
+			}
+			nodes = append([]ID{start.Id()}, nodes...)
+			return NewPath(nodes, minDistance-h(minNodeId))
+		}
+		visited.Add(minNodeId)
+		gMin := minDistance - h(minNodeId)
+		distances[minNodeId] = gMin
+		for node, distance := range g.GetNode(minNodeId).GetNeighbors() {
+			if !visited.Contains(node) {
+				old, ok := neighbors[node]
+				if !ok || distances[previous[node]]+old > gMin+distance+h(node) {
+					neighbors[node] = distance + h(node)
+					previous[node] = minNodeId
+				}
+			}
+		}
+		delete(neighbors, minNodeId)
+	}
+	return NoPath[ID]()
+}
+
 // NodesOfBestPaths finds all the shortest paths from the start node to the end node
 func (g Graph[ID]) NodesOfBestPaths(start Node[ID], goal func(ID) bool) []ID {
 	if goal(start.Id()) {
@@ -188,6 +244,9 @@ func (g Graph[ID]) Dijkstra(start Node[ID], goal func(ID) bool) Path[ID] {
 	previous := make(map[ID]ID)
 	neighbors := make(map[ID]int)
 	for id, distance := range start.GetNeighbors() {
+		if id == start.Id() {
+			continue
+		}
 		neighbors[id] = distance
 		previous[id] = start.Id()
 	}
@@ -215,8 +274,11 @@ func (g Graph[ID]) Dijkstra(start Node[ID], goal func(ID) bool) Path[ID] {
 		distances[minNodeId] = minDistance
 		for node, distance := range g.GetNode(minNodeId).GetNeighbors() {
 			if !visited.Contains(node) {
-				neighbors[node] = distance
-				previous[node] = minNodeId
+				old, ok := neighbors[node]
+				if !ok || distances[previous[node]]+old > minDistance+distance {
+					neighbors[node] = distance
+					previous[node] = minNodeId
+				}
 			}
 		}
 		delete(neighbors, minNodeId)
