@@ -1,6 +1,8 @@
 package day10
 
 import (
+	"fmt"
+
 	"github.com/taskat/aoc/internal/years/2026/days"
 	"github.com/taskat/aoc/pkg/utils/graph"
 	"github.com/taskat/aoc/pkg/utils/maps"
@@ -41,7 +43,10 @@ func (s *Solver) SolvePart1(lines []string) string {
 
 // SolvePart2 solves part 2 of the puzzle
 func (s *Solver) SolvePart2(lines []string) string {
-	return ""
+	s.parse(lines)
+	instructions := slices.Map(s.regions, region.solveBroadcast)
+	product := slices.Product(instructions)
+	return stringutils.Itoa(product)
 }
 
 type region struct {
@@ -88,6 +93,49 @@ func parseRegion(lines []string) region {
 	return r
 }
 
+func (r region) solveBroadcast() int {
+	g := graph.New[string]()
+	var getNeighbors func(robots []coordinate.Coordinate2D[int]) map[string]int
+	getNeighbors = func(robots []coordinate.Coordinate2D[int]) map[string]int {
+		neighbors := make(map[string]int, 4)
+		for _, dir := range coordinate.Straights() {
+			newRobots := make([]coordinate.Coordinate2D[int], len(robots))
+			for i, robot := range robots {
+				newCoord := robot.Go(dir)
+				if r.g.HasNode(newCoord) {
+					newRobots[i] = newCoord
+				} else {
+					newRobots[i] = robot
+				}
+			}
+			newState := newState(newRobots, getNeighbors)
+			g.AddNode(&newState)
+			neighbors[id(newRobots)] = 1
+		}
+		return neighbors
+	}
+	startNode := newState(r.robots, getNeighbors)
+	g.AddNode(&startNode)
+	goalNode := newState(r.shelters, getNeighbors)
+	goal := func(s string) bool {
+		return goalNode.Id() == s
+	}
+	cache := make(map[coordinate.Coordinate2D[int]]int)
+	for _, shelter := range r.shelters {
+		cache = maps.Merge(cache, r.g.Distances(r.g.GetNode(shelter)))
+	}
+	heuristic := func(id string) int {
+		node := g.GetNode(id)
+		worst := 0
+		for _, robot := range node.(*state).robots {
+			worst = max(worst, cache[robot])
+		}
+		return worst
+	}
+	path := g.AStar(&startNode, goal, heuristic)
+	return path.Cost()
+}
+
 func (r region) solveSeparately() int {
 	instructions := 0
 	goal := func(c coordinate.Coordinate2D[int]) bool {
@@ -98,4 +146,22 @@ func (r region) solveSeparately() int {
 		instructions += path.Cost()
 	}
 	return instructions
+}
+
+func id(robots []coordinate.Coordinate2D[int]) string {
+	return fmt.Sprint(robots)
+}
+
+type state struct {
+	graph.BaseNode[string]
+	getNeighbors func(robots []coordinate.Coordinate2D[int]) map[string]int
+	robots       []coordinate.Coordinate2D[int]
+}
+
+func newState(robots []coordinate.Coordinate2D[int], getNeighbors func([]coordinate.Coordinate2D[int]) map[string]int) state {
+	return state{BaseNode: *graph.NewBaseNode(id(robots)), getNeighbors: getNeighbors, robots: robots}
+}
+
+func (s state) GetNeighbors() map[string]int {
+	return s.getNeighbors(s.robots)
 }
