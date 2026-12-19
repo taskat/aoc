@@ -36,7 +36,7 @@ func (s *Solver) parse(lines []string) ([]rangetype.Range, []int) {
 func parseRange(line string) rangetype.Range {
 	var start, end int
 	stringutils.Sscanf(strings.TrimSpace(line), "%d-%d", &start, &end)
-	return rangetype.NewAllInclusive(start, end)
+	return rangetype.New(start, end)
 }
 
 // SolvePart1 solves part 1 of the puzzle

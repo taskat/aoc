@@ -17,7 +17,7 @@ func TestNew(t *testing.T) {
 
 	testCases := []testCase{
 		{"Normal range", 1, 5, Range{start: infint.NewInt(1), end: infint.NewInt(5)}},
-		{"Zero range", 0, 1, Range{start: infint.NewInt(0), end: infint.NewInt(1)}},
+		{"Zero range", 0, 0, Range{start: infint.NewInt(0), end: infint.NewInt(0)}},
 		{"Negative range", -5, -1, Range{start: infint.NewInt(-5), end: infint.NewInt(-1)}},
 	}
 
@@ -35,34 +35,6 @@ func TestNew(t *testing.T) {
 	})
 }
 
-func TestNewAllInclusive(t *testing.T) {
-	type testCase struct {
-		testName string
-		start    int
-		end      int
-		expected Range
-	}
-
-	testCases := []testCase{
-		{"Normal range", 1, 5, Range{start: infint.NewInt(1), end: infint.NewInt(6)}},
-		{"Zero range", 0, 0, Range{start: infint.NewInt(0), end: infint.NewInt(1)}},
-		{"Negative range", -5, -1, Range{start: infint.NewInt(-5), end: infint.NewInt(0)}},
-	}
-
-	for _, tc := range testCases {
-		t.Run(tc.testName, func(t *testing.T) {
-			result := NewAllInclusive(tc.start, tc.end)
-			assert.Equal(t, tc.expected, result)
-		})
-	}
-	// Test panic case
-	t.Run("Test for panic", func(t *testing.T) {
-		assert.Panics(t, func() {
-			NewAllInclusive(5, 1)
-		})
-	})
-}
-
 func TestNewAllExclusive(t *testing.T) {
 	type testCase struct {
 		testName string
@@ -72,9 +44,9 @@ func TestNewAllExclusive(t *testing.T) {
 	}
 
 	testCases := []testCase{
-		{"Normal range", 1, 5, Range{start: infint.NewInt(2), end: infint.NewInt(5)}},
-		{"Zero range", -1, 1, Range{start: infint.NewInt(0), end: infint.NewInt(1)}},
-		{"Negative range", -5, -1, Range{start: infint.NewInt(-4), end: infint.NewInt(-1)}},
+		{"Normal range", 1, 5, Range{start: infint.NewInt(2), end: infint.NewInt(4)}},
+		{"Zero range", -1, 1, Range{start: infint.NewInt(0), end: infint.NewInt(0)}},
+		{"Negative range", -5, -1, Range{start: infint.NewInt(-4), end: infint.NewInt(-2)}},
 	}
 
 	for _, tc := range testCases {
@@ -119,7 +91,7 @@ func TestNewFromInfInts(t *testing.T) {
 
 	testCases := []testCase{
 		{"Normal range", infint.NewInt(1), infint.NewInt(5), Range{start: infint.NewInt(1), end: infint.NewInt(5)}},
-		{"Zero range", infint.NewInt(0), infint.NewInt(1), Range{start: infint.NewInt(0), end: infint.NewInt(1)}},
+		{"Zero range", infint.NewInt(0), infint.NewInt(0), Range{start: infint.NewInt(0), end: infint.NewInt(0)}},
 		{"Negative range", infint.NewInt(-5), infint.NewInt(-1), Range{start: infint.NewInt(-5), end: infint.NewInt(-1)}},
 	}
 
@@ -170,7 +142,7 @@ func TestContains(t *testing.T) {
 	}{
 		{"Value inside range", New(1, 5), 3, true},
 		{"Value at start", New(1, 5), 1, true},
-		{"Value at end", New(1, 5), 5, false},
+		{"Value at end", New(1, 5), 5, true},
 		{"Value below range", New(1, 5), 0, false},
 		{"Value above range", New(1, 5), 6, false},
 		{"From neginf", NewFromNegInf(5), -1000, true},
@@ -212,9 +184,9 @@ func TestLength(t *testing.T) {
 		r             Range
 		expectedValue int
 	}{
-		{"Normal range", New(1, 5), 4},
-		{"Negative range", New(-5, -1), 4},
-		{"Single element range", New(3, 4), 1},
+		{"Normal range", New(1, 5), 5},
+		{"Negative range", New(-5, -1), 5},
+		{"Single element range", New(3, 4), 2},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.testName, func(t *testing.T) {
@@ -222,7 +194,7 @@ func TestLength(t *testing.T) {
 			assert.Equal(t, tc.expectedValue, result)
 		})
 	}
-	// infinite ranges
+	// test for panic
 	panicCases := []struct {
 		name string
 		r    Range
@@ -277,13 +249,13 @@ func TestNegate(t *testing.T) {
 		r             Range
 		expectedRange Range
 	}{
-		{"Normal range", New(1, 5), New(-4, 0)},
-		{"Negative range", New(-5, -1), New(2, 6)},
-		{"Range spanning zero", New(-2, 2), New(-1, 3)},
-		{"Range starting at zero", New(0, 5), New(-4, 1)},
-		{"Single element range", New(3, 4), New(-3, -2)},
-		{"From neginf", NewFromNegInf(5), NewToPosInf(-4)},
-		{"To posinf", NewToPosInf(5), NewFromNegInf(-4)},
+		{"Normal range", New(1, 5), New(-5, -1)},
+		{"Negative range", New(-5, -1), New(1, 5)},
+		{"Range spanning zero", New(-2, 2), New(-2, 2)},
+		{"Range starting at zero", New(0, 5), New(-5, 0)},
+		{"Single element range", New(3, 4), New(-4, -3)},
+		{"From neginf", NewFromNegInf(5), NewToPosInf(-5)},
+		{"To posinf", NewToPosInf(5), NewFromNegInf(-5)},
 		{"Infinity", NewInfinity(), NewInfinity()},
 	}
 	for _, tc := range testCases {
@@ -306,13 +278,13 @@ func TestOverlaps(t *testing.T) {
 	}{
 		{"Overlapping ranges", New(1, 5), New(4, 8), true},
 		{"Non-overlapping ranges", New(1, 3), New(4, 6), false},
-		{"Touching ranges", New(1, 5), New(5, 10), false},
+		{"Touching ranges", New(1, 4), New(5, 10), false},
 		{"One range inside another", New(1, 10), New(3, 7), true},
 		{"Identical ranges", New(2, 6), New(2, 6), true},
 		{"NegInf overlapping finite", NewFromNegInf(5), New(3, 8), true},
 		{"PosInf overlapping finite", NewToPosInf(5), New(3, 8), true},
 		{"NegInf and PosInf overlapping", NewFromNegInf(5), NewToPosInf(3), true},
-		{"NegInf and PosInf touching", NewFromNegInf(5), NewToPosInf(5), false},
+		{"NegInf and PosInf touching", NewFromNegInf(5), NewToPosInf(6), false},
 		{"NegInf not overlapping finite", NewFromNegInf(3), New(4, 6), false},
 		{"PosInf not overlapping finite", NewToPosInf(10), New(4, 6), false},
 		{"Infinity containing finite", NewInfinity(), New(1, 5), true},
@@ -334,7 +306,7 @@ func TestSampleValue(t *testing.T) {
 		expectedValue int
 	}{
 		{"finite range", New(3, 5), 3},
-		{"from neginf", NewFromNegInf(5), 4},
+		{"from neginf", NewFromNegInf(5), 5},
 		{"to posinf", NewToPosInf(4), 4},
 		{"infinity", NewInfinity(), 0},
 	}
@@ -359,7 +331,7 @@ func TestScale(t *testing.T) {
 		{"Negative range", New(-5, -1), 2, New(-10, -2)},
 		{"Range spanning zero", New(-2, 2), 3, New(-6, 6)},
 		{"Range starting at zero", New(0, 5), 2, New(0, 10)},
-		{"Single element range", New(3, 4), 2, New(6, 8)},
+		{"Single element range", New(3, 3), 2, New(6, 6)},
 		{"From neginf", NewFromNegInf(5), 2, NewFromNegInf(10)},
 		{"To posinf", NewToPosInf(5), 2, NewToPosInf(10)},
 		{"Infinity", NewInfinity(), 2, NewInfinity()},
@@ -436,12 +408,12 @@ func TestString(t *testing.T) {
 		r             Range
 		expectedValue string
 	}{
-		{"Normal range", New(1, 5), "[1, 5)"},
-		{"Negative range", New(-5, -1), "[-5, -1)"},
-		{"Single element range", New(3, 4), "[3, 4)"},
-		{"From neginf", NewFromNegInf(5), "[-inf, 5)"},
-		{"To posinf", NewToPosInf(5), "[5, +inf)"},
-		{"Infinity", NewInfinity(), "[-inf, +inf)"},
+		{"Normal range", New(1, 5), "[1, 5]"},
+		{"Negative range", New(-5, -1), "[-5, -1]"},
+		{"Single element range", New(3, 4), "[3, 4]"},
+		{"From neginf", NewFromNegInf(5), "[-inf, 5]"},
+		{"To posinf", NewToPosInf(5), "[5, +inf]"},
+		{"Infinity", NewInfinity(), "[-inf, +inf]"},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.testName, func(t *testing.T) {

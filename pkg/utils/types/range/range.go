@@ -7,7 +7,7 @@ import (
 )
 
 // Range represents a generic range type. It contains a start and end value.
-// The start is inclusive, and the end is exclusive.
+// The start and end are both inclusive.
 type Range struct {
 	start infint.InfInt
 	end   infint.InfInt
@@ -18,14 +18,9 @@ func New(start, end int) Range {
 	return NewFromInfInts(infint.NewInt(start), infint.NewInt(end))
 }
 
-// NewAllInclusive creates a new Range instance that includes both start and end.
-func NewAllInclusive(start, end int) Range {
-	return New(start, end+1)
-}
-
 // NewAllExclusive creates a new Range instance that excludes both start and end.
 func NewAllExclusive(start, end int) Range {
-	return New(start+1, end)
+	return New(start+1, end-1)
 }
 
 // NewFromNegInf creates a new Range instance that runs from negative infinity
@@ -36,7 +31,7 @@ func NewFromNegInf(end int) Range {
 // NewFromInfInts creates a new Range instance from the given infints
 // If end is less than start, it panics.
 func NewFromInfInts(start, end infint.InfInt) Range {
-	if end.Lte(start) {
+	if end.Less(start) {
 		panic("end must be greater than to start")
 	}
 	return Range{start: start, end: end}
@@ -56,7 +51,7 @@ func NewInfinity() Range {
 // Contains checks if a value is within the range.
 func (r Range) Contains(value int) bool {
 	infIntV := infint.NewInt(value)
-	return r.start.Lte(infIntV) && r.end.Greater(infIntV)
+	return r.start.Lte(infIntV) && r.end.Gte(infIntV)
 }
 
 // End returns the end limit of the range
@@ -66,13 +61,13 @@ func (r Range) End() infint.InfInt {
 
 // Length returns the length of the range.
 func (r Range) Length() int {
-	return r.end.Sub(r.start).ToInt()
+	return r.end.Sub(r.start).ToInt() + 1
 }
 
 // Merge merges the other range into the current range if they overlap or are adjacent.
 // It returns true if the merge was successful, false otherwise.
 func (r *Range) Merge(other Range) bool {
-	if !r.Overlaps(other) && r.end != other.start && other.end != r.start {
+	if !r.Overlaps(other) {
 		return false
 	}
 	if r.start.Greater(other.start) {
@@ -87,15 +82,14 @@ func (r *Range) Merge(other Range) bool {
 // Negate returns a new Range that limits are negated
 func (r Range) Negate() Range {
 	negOne := infint.NewInt(-1)
-	one := infint.NewInt(1)
-	newStart := r.end.Multiply(negOne).Add(one)
-	newEnd := r.start.Multiply(negOne).Add(one)
+	newStart := r.end.Multiply(negOne)
+	newEnd := r.start.Multiply(negOne)
 	return NewFromInfInts(newStart, newEnd)
 }
 
 // Overlaps checks if two ranges overlap.
 func (r Range) Overlaps(other Range) bool {
-	return r.start.Less(other.end) && other.start.Less(r.end)
+	return r.start.Lte(other.end) && other.start.Lte(r.end)
 }
 
 // SampleValue returns a sample value from the range
@@ -106,7 +100,7 @@ func (r Range) SampleValue() int {
 		return r.start.ToInt()
 	}
 	if r.end.IsFinite() {
-		return r.end.ToInt() - 1
+		return r.end.ToInt()
 	}
 	return 0
 }
@@ -140,5 +134,5 @@ func (r Range) Start() infint.InfInt {
 
 // String returns a string representation of the range.
 func (r Range) String() string {
-	return fmt.Sprintf("[%s, %s)", r.start.String(), r.end.String())
+	return fmt.Sprintf("[%s, %s]", r.start.String(), r.end.String())
 }
