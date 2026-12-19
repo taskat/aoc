@@ -55,6 +55,7 @@ func Test_Day_11_Part2(t *testing.T) {
 		{"Test 3", config.TestInput(3), "1", nil},
 		{"Test 4", config.TestInput(4), "2", nil},
 		{"Test 5", config.TestInput(5), "1", nil},
+		{"Test 6", config.TestInput(6), "1", nil},
 		{"Real", config.RealInput{}, "142216182003510", nil},
 	}
 	for _, tc := range testCases {
