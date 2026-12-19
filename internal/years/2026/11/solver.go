@@ -59,12 +59,7 @@ func parseInstruction(line string) instruction {
 	parts := strings.Split(line, " if ")
 	op := parseOperator(parts[0])
 	operands := strings.Split(parts[0], " ")
-	var num int
-	if op == add {
-		num = stringutils.Atoi(operands[2])
-	} else {
-		num = stringutils.Atoi(operands[0])
-	}
+	num := op.parseOperands(operands)
 	var cond *condition
 	if len(parts) > 1 {
 		cond = parseCondition(parts[1])
@@ -79,25 +74,36 @@ func (i instruction) execute(acc int) int {
 	return acc
 }
 
-type operator int
-
-const (
-	add operator = iota
-	subtract
-)
+type operator interface {
+	do(acc, x int) int
+	parseOperands(parts []string) int
+}
 
 func parseOperator(s string) operator {
 	if strings.Contains(s, "+") {
-		return add
+		return add{}
 	}
-	return subtract
+	return sub{}
 }
 
-func (o operator) do(acc, x int) int {
-	if o == add {
-		return acc + x
-	}
+type add struct{}
+
+func (add) do(acc, x int) int {
+	return acc + x
+}
+
+func (add) parseOperands(parts []string) int {
+	return stringutils.Atoi(parts[2])
+}
+
+type sub struct{}
+
+func (sub) do(acc, x int) int {
 	return x - acc
+}
+
+func (sub) parseOperands(parts []string) int {
+	return stringutils.Atoi(parts[0])
 }
 
 type condition struct {
@@ -108,10 +114,7 @@ type condition struct {
 func parseCondition(s string) *condition {
 	parts := strings.Split(s, " ")
 	num := stringutils.Atoi(parts[2])
-	rel := lt
-	if parts[1] == ">" {
-		rel = gt
-	}
+	rel := parseRelation(parts[1])
 	return &condition{num: num, rel: rel}
 }
 
@@ -119,16 +122,25 @@ func (c condition) eval(acc int) bool {
 	return c.rel.use(acc, c.num)
 }
 
-type relation int
+type relation interface {
+	use(a, b int) bool
+}
 
-const (
-	lt relation = iota
-	gt
-)
-
-func (r relation) use(a, b int) bool {
-	if r == lt {
-		return a < b
+func parseRelation(s string) relation {
+	if s == ">" {
+		return gt{}
 	}
+	return lt{}
+}
+
+type lt struct{}
+
+func (lt) use(a, b int) bool {
+	return a < b
+}
+
+type gt struct{}
+
+func (gt) use(a, b int) bool {
 	return a > b
 }
