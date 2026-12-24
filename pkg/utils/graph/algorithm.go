@@ -3,8 +3,22 @@ package graph
 import (
 	"math"
 
+	"github.com/taskat/aoc/pkg/utils/containers/pq"
 	"github.com/taskat/aoc/pkg/utils/containers/set"
 )
+
+type pqItem[ID comparable] struct {
+	id   ID
+	dist int
+}
+
+func newPqItem[ID comparable](id ID, dist int) pqItem[ID] {
+	return pqItem[ID]{id: id, dist: dist}
+}
+
+func (pqi pqItem[ID]) Prio() int {
+	return pqi.dist
+}
 
 // AllPaths finds all the paths from the start node to the end node
 func (g Graph[ID]) AllPaths(start Node[ID], goal func(ID) bool) []Path[ID] {
@@ -42,26 +56,25 @@ func (g Graph[ID]) AStar(start Node[ID], goal func(ID) bool, h func(ID) int) Pat
 	}
 	distances[start.Id()] = 0
 	previous := make(map[ID]ID)
-	neighbors := make(map[ID]int)
+	neighbors := pq.New[pqItem[ID]]()
 	for id, distance := range start.GetNeighbors() {
 		if id == start.Id() {
 			continue
 		}
-		neighbors[id] = distance + h(id)
+		neighbors.Push(newPqItem(id, distance+h(id)))
+		distances[id] = distance
 		previous[id] = start.Id()
 	}
 	visited := set.New[ID]()
 	visited.Add(start.Id())
-	for len(neighbors) > 0 {
-		var minNodeId ID
-		minDistance := math.MaxInt
-		for id, distance := range neighbors {
-			newDistance := distances[previous[id]] + distance
-			if newDistance < minDistance {
-				minNodeId = id
-				minDistance = newDistance
-			}
+	for neighbors.Len() > 0 {
+		next := neighbors.Pop()
+		minNodeId := next.id
+		if visited.Contains(minNodeId) {
+			continue
 		}
+		visited.Add(minNodeId)
+		minDistance := next.dist
 		if goal(minNodeId) {
 			nodes := []ID{minNodeId}
 			for previousNode := previous[minNodeId]; previousNode != start.Id(); previousNode = previous[previousNode] {
@@ -70,19 +83,16 @@ func (g Graph[ID]) AStar(start Node[ID], goal func(ID) bool, h func(ID) int) Pat
 			nodes = append([]ID{start.Id()}, nodes...)
 			return NewPath(nodes, minDistance-h(minNodeId))
 		}
-		visited.Add(minNodeId)
 		gMin := minDistance - h(minNodeId)
 		distances[minNodeId] = gMin
 		for node, distance := range g.GetNode(minNodeId).GetNeighbors() {
-			if !visited.Contains(node) {
-				old, ok := neighbors[node]
-				if !ok || distances[previous[node]]+old > gMin+distance+h(node) {
-					neighbors[node] = distance + h(node)
-					previous[node] = minNodeId
-				}
+			newG := gMin + distance
+			if old, ok := distances[node]; !visited.Contains(node) && (!ok || newG < old) {
+				distances[node] = newG
+				previous[node] = minNodeId
+				neighbors.Push(newPqItem(node, newG+h(node)))
 			}
 		}
-		delete(neighbors, minNodeId)
 	}
 	return NoPath[ID]()
 }

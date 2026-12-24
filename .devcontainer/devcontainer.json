@@ -27,7 +27,16 @@
 				"git.defaultBranchName": "master",
 				"go.vetOnSave": "off",
 				"go.lintTool": "golangci-lint",
-            	"go.lintOnSave": "package"
+            	"go.lintOnSave": "package",
+				"gitlens.views.scm.grouped.views": {
+					"commits": false,
+					"branches": false,
+					"remotes": false,
+					"stashes": false,
+					"tags": true,
+					"worktrees": true,
+					"contributors": true
+				}
 			}
 		}
 	},
