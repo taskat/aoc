@@ -293,10 +293,18 @@ func Sum[S types.Slice[T], T types.Summable](slice S) T {
 
 // Split splits the slice into smaller slices, based on the given predicate
 func Split[T any](slice []T, predicate func(T) bool) [][]T {
+	pred := func(t T, i int) bool {
+		return predicate(t)
+	}
+	return Split_i(slice, pred)
+}
+
+// Split_i splits the slice into smaller slices, based on the given predicate
+func Split_i[T any](slice []T, predicate func(T, int) bool) [][]T {
 	result := make([][]T, 0)
 	start := 0
 	for i, v := range slice {
-		if predicate(v) {
+		if predicate(v, i) {
 			result = append(result, slice[start:i])
 			start = i + 1
 		}
