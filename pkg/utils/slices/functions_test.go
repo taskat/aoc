@@ -733,6 +733,26 @@ func TestSplit(t *testing.T) {
 	}
 }
 
+func TestSplit_i(t *testing.T) {
+	type testCase[T any] struct {
+		testName      string
+		slice         []T
+		predicate     func(T, int) bool
+		expectedValue [][]T
+	}
+	testCases := []testCase[int]{
+		{"Nil slice", nil, func(i, idx int) bool { return true }, [][]int{}},
+		{"Empty slice", []int{}, func(i, idx int) bool { return true }, [][]int{}},
+		{"Split if match index", []int{1, 1, 5, 3, 6, 7}, func(i, idx int) bool { return i == idx }, [][]int{{1}, {5}, {6, 7}}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.testName, func(t *testing.T) {
+			result := Split_i(tc.slice, tc.predicate)
+			assert.Equal(t, tc.expectedValue, result)
+		})
+	}
+}
+
 func TestSum(t *testing.T) {
 	type testCase[T types.Summable] struct {
 		testName      string

@@ -9,7 +9,7 @@ import (
 
 type Node[T comparable] interface {
 	AddNeighbor(neighbor Node[T], weight int)
-	Copy() Node[T]
+	Copy(modifyId func(T) T) Node[T]
 	GetNeighbors() map[T]int
 	HasNeighbor(id T) bool
 	Id() T
@@ -47,9 +47,15 @@ func (n *BaseNode[T]) AddNeighbor(neighbor Node[T], weight int) {
 	n.neighbors[neighbor.Id()] = weight
 }
 
-func (n *BaseNode[T]) Copy() Node[T] {
-	newNode := NewBaseNode(n.id)
-	maps.Copy(newNode.neighbors, n.neighbors)
+func (n *BaseNode[T]) Copy(modifyId func(T) T) Node[T] {
+	if modifyId == nil {
+		modifyId = func(t T) T { return t }
+	}
+	newNode := NewBaseNode(modifyId(n.id))
+	newNode.neighbors = make(map[T]int, len(n.neighbors))
+	for id, dist := range n.neighbors {
+		newNode.neighbors[modifyId(id)] = dist
+	}
 	return newNode
 }
 
