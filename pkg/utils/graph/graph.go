@@ -1,6 +1,7 @@
 package graph
 
 import (
+	"maps"
 	"strings"
 )
 
@@ -30,10 +31,17 @@ func (g *Graph[ID]) AddEdge(a, b ID, weight int) {
 	g.nodes[b].AddNeighbor(g.nodes[a], weight)
 }
 
-func (g *Graph[ID]) Copy() *Graph[ID] {
+func (g *Graph[ID]) AddGraph(other *Graph[ID]) {
+	maps.Copy(g.nodes, other.nodes)
+}
+
+func (g *Graph[ID]) Copy(modifyId func(ID) ID) *Graph[ID] {
 	newGraph := New[ID]()
+	if modifyId == nil {
+		modifyId = func(id ID) ID { return id }
+	}
 	for id, node := range g.nodes {
-		newGraph.nodes[id] = node.Copy()
+		newGraph.nodes[modifyId(id)] = node.Copy(modifyId)
 	}
 	return newGraph
 }
@@ -44,6 +52,10 @@ func (g *Graph[ID]) GetNode(id ID) Node[ID] {
 
 func (g *Graph[ID]) GetNodes() map[ID]Node[ID] {
 	return g.nodes
+}
+
+func (g *Graph[ID]) HasEdge(from, to ID) bool {
+	return g.nodes[from].HasNeighbor(to)
 }
 
 func (g *Graph[ID]) HasNode(id ID) bool {
