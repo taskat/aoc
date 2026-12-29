@@ -296,6 +296,38 @@ func (g Graph[ID]) Dijkstra(start Node[ID], goal func(ID) bool) Path[ID] {
 	return NoPath[ID]()
 }
 
+// FloydWarshall runs the Floyd-Warshall algorithm and returns the shortest path between any to
+// nodes in the graph
+func (g *Graph[ID]) FloydWarshall() map[ID]map[ID]int {
+	paths := make(map[ID]map[ID]int, len(g.nodes))
+	for id, node := range g.nodes {
+		distances := make(map[ID]int, len(g.nodes))
+		distances[id] = 0
+		for otherId := range g.nodes {
+			if node.HasNeighbor(otherId) {
+				distances[otherId] = node.GetNeighbors()[otherId]
+			}
+		}
+		paths[id] = distances
+	}
+	for k := range g.nodes {
+		for i := range g.nodes {
+			for j := range g.nodes {
+				ijPath, ijOk := paths[i][j]
+				ikPath, ikOk := paths[i][k]
+				kjPath, kjOk := paths[k][j]
+				if !ikOk || !kjOk {
+					continue
+				}
+				if !ijOk || ijPath > ikPath+kjPath {
+					paths[i][j] = ikPath + kjPath
+				}
+			}
+		}
+	}
+	return paths
+}
+
 // HasDirectedCycle checks if the graph has a directed cycle
 func (g Graph[ID]) HasDirectedCycle(start Node[ID]) bool {
 	visited := set.New[ID]()
@@ -334,7 +366,7 @@ func (g Graph[ID]) StartNodes() []ID {
 
 // TopologicalOrder returns a topological ordering of the nodes, if exists
 func (g Graph[ID]) TopologicalOrder() []ID {
-	work := g.Copy()
+	work := g.Copy(nil)
 	order := make([]ID, 0, len(work.nodes))
 	startNodes := work.StartNodes()
 	for len(startNodes) != 0 {
